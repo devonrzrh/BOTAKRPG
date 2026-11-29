@@ -8,10 +8,16 @@ You can also open https://botakrpg.pages.dev/ directly in your browser.
 Set up and play
 1. Install Node.js 22 or newer with npm.
 2. Extract BOTAKRPG.zip.
-3. On Windows, double-click SetupAndRun.bat. On macOS or Linux, open a
-   terminal in the extracted folder and run:
+3. Open a terminal in the extracted folder and run the command for your system.
 
+   Windows
+   npm.cmd start
+
+   macOS or Linux
    sh ./SetupAndRun.sh
+
+On Windows, you can also double-click SetupAndRun.bat. If Explorer shows
+an Unknown Publisher prompt for the batch file, use the terminal command.
 
 The launcher installs the locked dependencies, prepares the game, and opens
 your default browser. The first setup needs internet access. If the browser
