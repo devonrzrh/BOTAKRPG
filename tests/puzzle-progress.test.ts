@@ -1,6 +1,15 @@
-import { describe, expect, it } from "vitest";
+// @vitest-environment jsdom
+
+import { act, createElement } from "react";
+import { createRoot } from "react-dom/client";
+import { describe, expect, it, vi } from "vitest";
+import { PuzzleScreen } from "../src/ui/PuzzleScreen";
 import raw from "../src/generated/content.json";
-import { validateContent, type Activity, type Quest } from "../src/content/schema";
+import {
+  validateContent,
+  type Activity,
+  type Quest,
+} from "../src/content/schema";
 import { completeActivity, initialSave, parseSave } from "../src/game/state";
 import { rewardPuzzle } from "../src/game/puzzleProgress";
 import {
@@ -34,17 +43,29 @@ it("awards first puzzle completion once and separates hints from mastery", () =>
 
 it("accepts either feasible power plan and rejects packed or impossible boards", () => {
   const activity = content.entities.find(
-    (entity) => entity.type === "activity" && entity.id === "puzzle-emergency-load",
+    (entity) =>
+      entity.type === "activity" && entity.id === "puzzle-emergency-load",
   );
   if (activity?.type !== "activity" || activity.puzzle?.kind !== "allocation")
     throw new Error("Missing power plan");
   const config = activity.puzzle;
   const state = createPuzzle(config);
-  expect(puzzleCommand(state, { type: "submit", selection: [1, 2, 3] }).solved).toBe(true);
-  expect(puzzleCommand(state, { type: "submit", selection: [2, 4, 5] }).solved).toBe(false);
-  expect(puzzleCommand(state, { type: "submit", selection: [4, 4] }).moves).toBe(0);
-  expect(puzzleConfigSchema.safeParse({ ...config, capacity: 5 }).success).toBe(false);
-  expect(puzzleConfigSchema.safeParse({ ...config, loads: config.loads.slice(1) }).success).toBe(false);
+  expect(
+    puzzleCommand(state, { type: "submit", selection: [1, 2, 3] }).solved,
+  ).toBe(true);
+  expect(
+    puzzleCommand(state, { type: "submit", selection: [2, 4, 5] }).solved,
+  ).toBe(false);
+  expect(
+    puzzleCommand(state, { type: "submit", selection: [4, 4] }).moves,
+  ).toBe(0);
+  expect(puzzleConfigSchema.safeParse({ ...config, capacity: 5 }).success).toBe(
+    false,
+  );
+  expect(
+    puzzleConfigSchema.safeParse({ ...config, loads: config.loads.slice(1) })
+      .success,
+  ).toBe(false);
 });
 
 it("restores in-progress commands and rejects incompatible imports", () => {
@@ -269,6 +290,117 @@ describe("authored puzzle activities", () => {
       expect(rewardPuzzle(reloaded, activity, content, false)).toEqual(
         reloaded,
       );
+    },
+  );
+
+  it.each(puzzles)(
+    "completes $id using its on-screen controls",
+    ({ id, activity, config }) => {
+      const host = document.createElement("div");
+      const root = createRoot(host);
+      const onRun = vi.fn();
+      const onComplete = vi.fn();
+      const onContinue = vi.fn();
+      const click = (control: HTMLElement | undefined | null) => {
+        expect(control, id).toBeTruthy();
+        expect(control).toHaveProperty("disabled", false);
+        act(() => control!.click());
+      };
+      const button = (name: string | RegExp) =>
+        Array.from(host.querySelectorAll("button")).find((element) => {
+          const label =
+            element.getAttribute("aria-label") ?? element.textContent!.trim();
+          return typeof name === "string" ? name === label : name.test(label);
+        });
+
+      vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+      try {
+        act(() =>
+          root.render(
+            createElement(PuzzleScreen, {
+              activity,
+              completed: false,
+              onRun,
+              onComplete,
+              onContinue,
+              onProgramChange: vi.fn(),
+              onLesson: vi.fn(),
+            }),
+          ),
+        );
+        const commands = solutions[id];
+        for (const command of commands) {
+          switch (command.type) {
+            case "push":
+              click(button("Push next"));
+              break;
+            case "pop":
+              click(button("Pop top"));
+              break;
+            case "rotate":
+              click(button("Rotate front to back"));
+              break;
+            case "dispatch":
+              click(button("Dispatch front"));
+              break;
+            case "swap":
+              click(
+                button(
+                  "Swap positions " +
+                    (command.index + 1) +
+                    " and " +
+                    (command.index + 2),
+                ),
+              );
+              break;
+            case "probe":
+              click(button("Probe slot " + (command.index + 1)));
+              break;
+            case "move": {
+              const node =
+                config.labels?.[config.values.indexOf(command.node)] ??
+                String(command.node);
+              click(button(node));
+              break;
+            }
+            case "transfer":
+              click(button(new RegExp("^Peg " + (command.from + 1) + ":")));
+              click(button(new RegExp("^Peg " + (command.to + 1) + ":")));
+              break;
+            case "submit": {
+              const choices = host.querySelectorAll<HTMLInputElement>(
+                "input[type=checkbox]",
+              );
+              choices.forEach((choice, index) => {
+                if (
+                  choice.checked !==
+                  command.selection.includes(config.values[index])
+                )
+                  click(choice);
+              });
+              click(
+                button(
+                  config.kind === "deduction"
+                    ? "File evidence"
+                    : "Submit power plan",
+                ),
+              );
+              break;
+            }
+          }
+        }
+        const run = onRun.mock.lastCall?.[0];
+        expect(run.commands).toHaveLength(commands.length);
+        expect(
+          run.commands.reduce(puzzleCommand, createPuzzle(config)).solved,
+        ).toBe(true);
+        expect(onComplete).toHaveBeenCalledExactlyOnceWith(false);
+        click(button("Continue"));
+        expect(onContinue).toHaveBeenCalledTimes(1);
+      } finally {
+        act(() => root.unmount());
+        vi.unstubAllGlobals();
+      }
     },
   );
 

@@ -601,6 +601,7 @@ export function PuzzleScreen(p: {
                 <div className="route-canvas">
                   <svg
                     viewBox="0 0 600 320"
+                    preserveAspectRatio="none"
                     role="img"
                     aria-label="Network diagram"
                   >
@@ -643,7 +644,9 @@ export function PuzzleScreen(p: {
                         style={{ left: `${x / 6}%`, top: `${y / 3.2}%` }}
                         aria-label={`${label(node)}${node === currentNode ? ", current location" : ""}`}
                         disabled={
-                          mode !== "manual" || solved || !neighbors.some((neighbor) => neighbor.node === node)
+                          mode !== "manual" || solved || !neighbors.some((neighbor) =>
+                            neighbor.node === node && state.cost + neighbor.cost <= config.budget
+                          )
                         }
                         onClick={() =>
                           node !== currentNode && act({ type: "move", node })
@@ -656,6 +659,7 @@ export function PuzzleScreen(p: {
                   <svg
                     className="route-labels"
                     viewBox="0 0 600 320"
+                    preserveAspectRatio="none"
                     aria-hidden="true"
                   >
                     {config.edges.map((e, i) => {

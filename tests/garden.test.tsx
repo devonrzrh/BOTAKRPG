@@ -44,17 +44,44 @@ it("clears the neuron game from a fresh exhibit using the default training setti
     act(() => root.render(<Exhibit />));
     const plot = host.querySelector("svg");
     if (!plot) throw new Error("Missing classification plot");
-    vi.spyOn(plot, "getBoundingClientRect").mockReturnValue(
-      new DOMRect(0, 0, 400, 400),
+    const getScreenCTM = vi.fn(() => ({
+      inverse: () => ({ a: 2, d: 2, e: -40, f: -60 }),
+    }));
+    Object.defineProperty(plot, "getScreenCTM", { value: getScreenCTM });
+    vi.stubGlobal(
+      "DOMPoint",
+      class {
+        constructor(
+          public x: number,
+          public y: number,
+        ) {}
+        matrixTransform(matrix: {
+          a: number;
+          d: number;
+          e: number;
+          f: number;
+        }) {
+          return {
+            x: this.x * matrix.a + matrix.e,
+            y: this.y * matrix.d + matrix.f,
+          };
+        }
+      },
     );
     const mark = (clientX: number, clientY: number) =>
       act(() => {
         plot.dispatchEvent(
-          new MouseEvent("click", { bubbles: true, clientX, clientY }),
+          new MouseEvent("click", {
+            bubbles: true,
+            clientX: clientX / 2 + 20,
+            clientY: clientY / 2 + 30,
+          }),
         );
       });
 
     expect(button("Test signals").disabled).toBe(true);
+    mark(-20, 200);
+    expect(plot.querySelectorAll("circle")).toHaveLength(0);
     mark(40, 300);
     mark(100, 160);
     act(() => button("Train").click());
@@ -78,6 +105,12 @@ it("clears the neuron game from a fresh exhibit using the default training setti
       expect.objectContaining({
         network: expect.objectContaining({ epochs: 10 }),
         tested: true,
+        samples: [
+          { x: -0.8, y: -0.5, label: 0 },
+          { x: -0.5, y: 0.2, label: 0 },
+          { x: 0.8, y: 0.5, label: 1 },
+          { x: 0.2, y: 0.8, label: 1 },
+        ],
       }),
     );
 

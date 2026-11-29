@@ -88,7 +88,7 @@ export function Garden({
     <div className="garden-layout">
       <div>
         <p className="muted">
-          Mark signals: amber if x₁ + x₂ &lt; 0; teal otherwise.
+          Use the dashed line to label examples: amber below it, teal on or above it. The background shows the neuron’s current predictions.
         </p>
         <div className="segmented">
           <button
@@ -109,17 +109,15 @@ export function Garden({
           className="neuron-plot"
           viewBox="0 0 400 400"
           role="img"
-          aria-label="Classification plane. Use the coordinate fields below as a keyboard alternative."
+          aria-label="Classification plane. Amber if x₁ + x₂ is negative, teal otherwise. Use the coordinate fields below as a keyboard alternative."
           onClick={(event) => {
-            const rect = event.currentTarget.getBoundingClientRect();
-            add(
-              Math.round(
-                (((event.clientX - rect.left) / rect.width) * 2 - 1) * 100,
-              ) / 100,
-              Math.round(
-                (1 - ((event.clientY - rect.top) / rect.height) * 2) * 100,
-              ) / 100,
-            );
+            const svg = event.currentTarget;
+            const transform = svg.getScreenCTM();
+            if (!transform) return;
+            const { x, y } = new DOMPoint(event.clientX, event.clientY)
+              .matrixTransform(transform.inverse());
+            if (x < 0 || x > 400 || y < 0 || y > 400) return;
+            add(Math.round(x / 2 - 100) / 100, Math.round(100 - y / 2) / 100);
           }}
         >
           {Array.from({ length: 20 }, (_, row) =>
@@ -148,6 +146,12 @@ export function Garden({
             d="M200 0V400M0 200H400"
             stroke="#6b8074"
             strokeDasharray="4 5"
+          />
+          <path
+            d="M0 0L400 400"
+            stroke="#e8eadb"
+            strokeWidth="2"
+            strokeDasharray="8 5"
           />
           {samples.map((p, i) => (
             <circle
