@@ -13,6 +13,13 @@ A local-first learning RPG built with TypeScript, React, Babylon.js, Blockly, an
 
 ### Install and start
 
+On Windows, double-click `SetupAndRun.bat`. On macOS or Linux, run
+`sh ./SetupAndRun.sh` from the game folder. These launchers install the
+locked dependencies when needed, start the local server, and open the game
+in your default browser. Keep the terminal open while you play.
+
+For manual setup, run the following commands.
+
 ```sh
 npm ci
 npm run dev

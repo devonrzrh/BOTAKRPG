@@ -2,3 +2,5 @@
 public/materials/** -text -whitespace
 # Imported Markdown intentionally preserves source hard line breaks.
 content/source/** whitespace=-blank-at-eol
+SetupAndRun.bat text eol=crlf
+SetupAndRun.sh text eol=lf
