@@ -3570,6 +3570,17 @@ export default function App() {
               e.type === "quest" && e.kind === "chapter" && e.id === chapterId,
           )!;
           const target = nextObjective(save, chapter);
+          const puzzle = puzzleActivities.find(
+            (activity) => activity.lesson === chapter.lesson,
+          );
+          const playablePuzzle =
+            puzzle &&
+            save.story.caseAccepted &&
+            save.story.networkIntroSeen &&
+            (save.completed.includes(puzzle.id) ||
+              activityUnlocked(save, puzzle.id, content))
+              ? puzzle
+              : undefined;
           return (
             <LearningQuest
               key={chapter.id}
@@ -3578,23 +3589,8 @@ export default function App() {
               unlocked={activityUnlocked(save, target, content)}
               onClose={() => setChapterId(null)}
               onRead={() => openLesson(chapter.lesson!)}
-              puzzleTitle={
-                puzzleActivities.find(
-                  (activity) => activity.lesson === chapter.lesson,
-                )?.title
-              }
-              onPuzzle={
-                puzzleActivities.some(
-                  (activity) => activity.lesson === chapter.lesson,
-                )
-                  ? () =>
-                      open(
-                        puzzleActivities.find(
-                          (activity) => activity.lesson === chapter.lesson,
-                        )!.id,
-                      )
-                  : undefined
-              }
+              puzzleTitle={playablePuzzle?.title}
+              onPuzzle={playablePuzzle ? () => open(playablePuzzle.id) : undefined}
               onIntroduce={() =>
                 updateSave((s) => introduceChapter(s, chapter))
               }
