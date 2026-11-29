@@ -1,7 +1,9 @@
 NULL / TRACE
 
 Play online
-https://botakrpg.pages.dev
+Open Play Online.url on Windows, Play Online.webloc on macOS, or
+Play Online.desktop on Linux if your desktop supports link files.
+You can also open https://botakrpg.pages.dev/ directly in your browser.
 
 Set up and play
 1. Install Node.js 22 or newer with npm.

@@ -4,3 +4,6 @@ public/materials/** -text -whitespace
 content/source/** whitespace=-blank-at-eol
 SetupAndRun.bat text eol=crlf
 SetupAndRun.sh text eol=lf
+"Play Online.url" text eol=crlf
+"Play Online.webloc" text eol=lf
+"Play Online.desktop" text eol=lf
