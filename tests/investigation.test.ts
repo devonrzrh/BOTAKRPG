@@ -19,6 +19,7 @@ import {
   investigationProgress,
   questUnlocked,
 } from "../src/game/investigation";
+import { caseBriefing } from "../src/game/questStory";
 import {
   createBattle,
   selectMomentum,
@@ -27,6 +28,41 @@ import {
   enemyTurn,
 } from "../src/game/combat";
 const content = validateContent(raw);
+
+it("updates Dispatch as the case advances and reports the saved ending", () => {
+  const save = initialSave();
+  const currentLine = (journal = save) => {
+    const briefing = caseBriefing(journal, content)!;
+    return briefing.nodes.find((node) => node.id === briefing.start)!;
+  };
+  expect(currentLine().choices.some((c) => c.action === "accept-case")).toBe(true);
+  save.story.caseAccepted = true;
+  expect(currentLine().text).toContain("Connect to the gateway");
+  save.story.networkIntroSeen = true;
+  expect(currentLine().text).toContain("Access records");
+
+  for (const branch of branches.filter((q) => finale.prerequisites.includes(q.id))) {
+    save.completed.push(...branch.objectives);
+    if (branch.id === "routing-trace")
+      expect(currentLine().text).not.toContain(branch.title);
+  }
+  expect(currentLine().text).toContain("Reconstruct the route");
+  save.completed.push("evidence-chain");
+  expect(currentLine().text).toContain("Enter the subnet");
+
+  for (const [outcome, line] of [
+    ["pacified", "still responding"],
+    ["defeated", "no further signal"],
+  ] as const) {
+    const victory = parseSave(rewardBattleVictory(save, "echo-battle", outcome), content);
+    expect(currentLine(victory).text).toContain(line);
+    expect(currentLine(victory).choices.map((c) => c.action)).toEqual(["close"]);
+  }
+  save.story.legacyFinale = true;
+  save.completed = ["echo-battle"];
+  expect(currentLine(save).text).toContain("case is closed");
+});
+
 const branches = content.entities.filter(
   (e): e is Quest => e.type === "quest" && e.kind === "branch",
 );

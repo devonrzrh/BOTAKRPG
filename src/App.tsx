@@ -106,6 +106,7 @@ import {
   activityStory,
   pendingStory,
   acknowledgeStory,
+  caseBriefing,
   storyBranch,
 } from "./game/questStory";
 import type { HomeWall } from "./world/Office";
@@ -1213,7 +1214,10 @@ export default function App() {
     save.finaleOutcome
       ? `echo-epilogue-${save.finaleOutcome}`
       : null;
-  const activeDialogue = dialogueContent.find((e) => e.id === dialogueId);
+  const activeDialogue =
+    dialogueId === "case-briefing"
+      ? caseBriefing(save, content)
+      : dialogueContent.find((e) => e.id === dialogueId);
   const activeCinematic = content.entities.find(
     (e): e is Story => e.type === "story" && e.id === (cutsceneId ?? dialogueId),
   );
