@@ -107,17 +107,24 @@ describe("combat tactics", () => {
     expect(result.battle.log.at(-1)).toBe("Test pauses. You recover 3 focus.");
   });
 
-  it("does not attack after poison kills the enemy", () => {
+  it.each([1, 2, 3])("shows lethal poison before the response on turn %i", (turn) => {
     const save = initialSave();
+    save.character.focus = 2;
     const battle = {
       ...createBattle(),
+      turn,
       phase: "feedback" as const,
       hp: 2,
-      effects: [{ id: "poison" as const, remaining: 1, magnitude: 2 }],
+      effects: [{ id: "poison" as const, remaining: 1, magnitude: 4 }],
     };
+    expect(enemyIntent(battle, save, content)).toMatchObject({
+      kind: "poison",
+      damage: 0,
+    });
     const result = enemyTurn(battle, save, content);
     expect(result.battle.phase).toBe("won");
-    expect(result.save.character.hp).toBe(save.character.hp);
+    expect(result.battle.log.at(-1)).toBe("Poison deals 2 damage.");
+    expect(result.save.character).toEqual(save.character);
   });
 
   it("applies poison before the strike without counting it twice", () => {

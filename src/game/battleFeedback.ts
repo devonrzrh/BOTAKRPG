@@ -51,7 +51,7 @@ export function battleFeedbackSnapshot(
     phase: battle.phase,
     bossPhase: bossReadout(battle)?.phase ?? "",
     turn: battle.turn,
-    intent: `${intent.label} · ${intent.damage} damage`,
+    intent: intent.damage ? `${intent.label} · ${intent.damage} damage` : intent.label,
     effects: battle.effects.map((effect) => ({ ...effect })),
   };
 }

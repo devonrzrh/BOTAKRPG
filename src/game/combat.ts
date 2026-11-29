@@ -448,8 +448,9 @@ export function enemyTurn(
     player = structuredClone(save);
   const poison = next.effects.find((e) => e.id === "poison");
   if (poison) {
-    next.hp = Math.max(0, next.hp - poison.magnitude);
-    next.log.push(`Poison deals ${poison.magnitude} damage.`);
+    const damage = Math.min(next.hp, poison.magnitude);
+    next.hp -= damage;
+    next.log.push(`Poison deals ${damage} damage.`);
     if (
       next.tactics?.mechanic === "echo" &&
       battle.hp > battle.maxHp / 2 &&
@@ -464,6 +465,7 @@ export function enemyTurn(
   }
   if (next.hp === 0) {
     next.phase = "won";
+    if (next.tactics) next.resolution = "defeated";
     next.guarding = false;
     return { battle: next, save: player };
   }
@@ -512,7 +514,7 @@ export function enemyTurn(
 }
 
 export interface EnemyIntent {
-  kind: "strike" | "heavy" | "recover";
+  kind: "strike" | "heavy" | "recover" | "poison";
   label: string;
   description: string;
   damage: number;
@@ -524,6 +526,17 @@ export function enemyIntent(
   save: Save,
   content: Content,
 ): EnemyIntent {
+  if (
+    battle.effects.some(
+      (effect) => effect.id === "poison" && effect.magnitude >= battle.hp,
+    )
+  )
+    return {
+      kind: "poison",
+      label: "Lethal poison",
+      description: "Poison defeats the enemy before it can respond.",
+      damage: 0,
+    };
   if (battle.tactics && battle.breakFresh)
     return {
       kind: "recover",
@@ -541,9 +554,6 @@ export function enemyIntent(
   const kind =
     pattern?.[(battle.turn - 1) % pattern.length] ??
     (["strike", "heavy", "recover"] as const)[(battle.turn - 1) % 3];
-  const poisonedToDeath =
-    battle.effects.some((e) => e.id === "poison") &&
-    battle.effects.find((e) => e.id === "poison")!.magnitude >= battle.hp;
   if (kind === "recover")
     return {
       kind,
@@ -560,7 +570,6 @@ export function enemyIntent(
     .reduce((sum, e) => sum + e.magnitude, 0);
   let damage = Math.max(1, base - stats(save, content).defense - reduction);
   if (battle.guarding) damage = Math.max(1, damage - Math.ceil(damage * 0.7));
-  if (poisonedToDeath) damage = 0;
   return {
     kind,
     label: kind === "heavy" ? "Heavy Strike" : "Strike",

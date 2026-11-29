@@ -1,7 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { validateContent, type Item } from "../src/content/schema";
+import { validateContent, type Item, type Skill } from "../src/content/schema";
 import raw from "../src/generated/content.json";
-import { createBattle, itemTurn } from "../src/game/combat";
+import {
+  answerBattle,
+  createBattle,
+  enemyIntent,
+  enemyTurn,
+  itemTurn,
+  previewDamage,
+  selectSkill,
+} from "../src/game/combat";
 import {
   drawSupply,
   equipGear,
@@ -109,6 +117,37 @@ describe("field gear and consumables", () => {
     expect(stats(unequipped, content).attack).toBe(base.attack);
     expect(unequipped.supply.equipped.armor).toBe(armor.id);
     expect(parseSave(upgraded, content)).toEqual(upgraded);
+  });
+
+  it("uses the saved weapon and armor bonuses in previews and resolved turns", () => {
+    const weapon = item("phase-driver");
+    const armor = item("faraday-rig");
+    const save = initialSave();
+    save.supply.items = { [weapon.id]: 1, [armor.id]: 1 };
+    const equipped = parseSave(
+      equipGear(equipGear(save, weapon), armor),
+      content,
+    );
+    const skill = content.entities.find(
+      (e): e is Skill => e.type === "skill" && e.id === "insight",
+    )!;
+    const questions = content.entities.filter((e) => e.type === "question");
+    const battle = createBattle();
+    const selected = selectSkill(battle, equipped, skill, questions, content);
+    const question = questions.find((q) => q.id === selected.question)!;
+    const hit = answerBattle(selected, equipped, content, question.answer);
+    const damage = previewDamage(battle, equipped, skill, content);
+    expect(damage).toBe(
+      previewDamage(battle, save, skill, content) + weapon.amount,
+    );
+    expect(battle.hp - hit.battle.hp).toBe(damage);
+
+    const intent = enemyIntent(hit.battle, equipped, content);
+    expect(intent.damage).toBe(
+      enemyIntent(hit.battle, save, content).damage - armor.amount,
+    );
+    const response = enemyTurn(hit.battle, hit.save, content);
+    expect(equipped.character.hp - response.save.character.hp).toBe(intent.damage);
   });
 
   it("uses one consumable only if it can restore the character", () => {
