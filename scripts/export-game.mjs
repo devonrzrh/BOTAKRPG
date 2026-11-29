@@ -19,6 +19,14 @@ const bankPath = "content/source/test-bank.md";
 const manifestPath = "content/source-manifest.json";
 const runtimePath = "src/generated/content.json";
 const read = (file) => readFileSync(join(root, file), "utf8");
+const soundEffects = new Set(
+  Array.from(
+    read("src/game/soundManager.ts").matchAll(
+      /from "\.\.\/\.\.\/(sounds\/sfx\/[^"?]+)\?url"/g,
+    ),
+    ([, file]) => file,
+  ),
+);
 const omitPdfLink = (markdown) =>
   markdown.replace(
     /^\[[^\]\r\n]+\]\(\/BOTAK_Stage3_Test_Bank_Interactive\.pdf\)\r?\n(?:\r?\n)?/m,
@@ -27,14 +35,16 @@ const omitPdfLink = (markdown) =>
 const manifest = JSON.parse(read(manifestPath));
 manifest.files = manifest.files.filter((file) => file.path !== legacyPdf);
 const runtime = JSON.parse(read(runtimePath));
-const bank = runtime.entities.find((entity) => entity.id === "source-test-bank");
+const bank = runtime.entities.find(
+  (entity) => entity.id === "source-test-bank",
+);
 bank.body = omitPdfLink(bank.body);
 const replacements = {
   [bankPath]: omitPdfLink(read(bankPath)),
   [manifestPath]: JSON.stringify(manifest, null, 2) + "\n",
   [runtimePath]: JSON.stringify(runtime, null, 2) + "\n",
 };
-const files = execFileSync(
+const tracked = execFileSync(
   "git",
   [
     "ls-files",
@@ -62,11 +72,28 @@ const files = execFileSync(
     ...pdfPaths.map((file) => `:(exclude,literal)${file}`),
   ],
   { cwd: root },
+)
+  .toString("utf8")
+  .split("\0")
+  .filter(Boolean);
+if (
+  !soundEffects.size ||
+  [...soundEffects].some((file) => !tracked.includes(file))
+) {
+  throw new Error(
+    "Export requires every soundManager effect to be tracked by Git.",
+  );
+}
+const files = tracked.filter(
+  (file) =>
+    !file.startsWith("sounds/sfx/") ||
+    soundEffects.has(file) ||
+    file.endsWith("/License.txt"),
 );
 const staging = mkdtempSync(join(root, ".export-"));
 const archive = join(staging, "BOTAKRPG.zip");
 try {
-  for (const file of files.toString("utf8").split("\0").filter(Boolean)) {
+  for (const file of files) {
     const destination = join(staging, file);
     mkdirSync(dirname(destination), { recursive: true });
     if (Object.hasOwn(replacements, file)) {
@@ -78,7 +105,11 @@ try {
   execFileSync(
     process.platform === "linux" ? "bsdtar" : "tar",
     ["-a", "-cf", archive, "--null", "-T", "-"],
-    { cwd: staging, input: files, stdio: ["pipe", "inherit", "inherit"] },
+    {
+      cwd: staging,
+      input: files.join("\0") + "\0",
+      stdio: ["pipe", "inherit", "inherit"],
+    },
   );
   renameSync(archive, join(root, "BOTAKRPG.zip"));
   console.log("Created BOTAKRPG.zip");
