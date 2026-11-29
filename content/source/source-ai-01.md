@@ -1,15 +1,15 @@
 ---
 type: lesson
 id: source-ai-01
-title: Introduction to Connectionist AI (Brief)
+title: Introduction to Connectionist AI
 topic: ai
-summary: Chapter 1 · Introduction to Connectionist AI (Brief)
+summary: Chapter 1 · Introduction to Connectionist AI
 prerequisites: []
 source: Source/Content/Markdown/3_Connectionist-AI/01 introduction to
   connectionist ai.md
 ---
 
-# Chapter 1: Introduction to Connectionist AI (Brief)
+# Chapter 1: Introduction to Connectionist AI
 ## Contents
 
 - [1. What Is Connectionist AI?](#1-what-is-connectionist-ai)
@@ -22,39 +22,6 @@ source: Source/Content/Markdown/3_Connectionist-AI/01 introduction to
 - [Key Takeaways](#key-takeaways)
 - [Practice Questions](#practice-questions)
 - [Answer Key](#answer-key)
-
-## Key Takeaways
-- Connectionism builds intelligence from many simple connected units whose weights are learned.
-- It excels at messy, perceptual data; symbolic AI excels at explicit logic.
-- Data, compute and better algorithms made deep learning take off around 2012.
-- A single neuron is limited; layers give networks their power.
-
----
-
-## Practice Questions
-
-1. In one sentence, what is the main idea of connectionism?
-2. What in an artificial network plays the role of a synapse?
-3. Give one strength and one weakness of connectionist AI versus symbolic AI.
-4. What is "distributed representation"?
-5. Which training method was popularised for multi-layer networks in 1986?
-6. Which logic function can a single neuron *not* learn?
-7. Name the three ingredients behind the deep learning boom.
-8. True or False: Artificial neural networks are accurate simulations of the brain.
-
----
-
-## Answer Key
-
-1. Intelligence emerges from many simple connected units whose connection strengths are learned.
-2. The weight.
-3. Strength: handles messy data like images. Weakness: hard to interpret (or needs lots of data).
-4. A concept is spread across many units, and each unit helps represent many concepts.
-5. Backpropagation.
-6. XOR.
-7. Data, compute (GPUs), better algorithms.
-8. False. They are loose, simplified inspirations.
-
 
 ## 1. What Is Connectionist AI?
 
@@ -138,7 +105,7 @@ Three ingredients had to arrive together:
 
 ## 6. Your First Neuron: A Hands-On Example
 
-A single neuron computes a **weighted sum of inputs plus a bias**, then applies a decision rule. Let's build a neuron that behaves like the logical **AND** gate (output 1 only if both inputs are 1).
+A single neuron computes a **weighted sum** by multiplying each input by its weight and adding the results. It then adds a **bias**, a number that shifts the total, and applies a decision rule. Let's build a neuron that behaves like the logical **AND** gate (output 1 only if both inputs are 1).
 
 Choose weights `w = [1, 1]` and bias `b = -1.5`. Rule: output 1 if the sum is greater than 0, else 0.
 
@@ -165,7 +132,7 @@ for input1 in (0, 1):
 
 ![The AND boundary separates the single positive example from the three negative examples.](/materials/Assets/Connectionist%20AI/Static/and-input-space.svg)
 
-**The XOR problem.** XOR (output 1 if the inputs *differ*) cannot be solved by any single neuron, because no straight line separates its 1s from its 0s. Adding a **hidden layer** solves it. This is exactly why multi-layer networks matter (Chapter 2).
+**The XOR problem.** XOR outputs 1 if the inputs differ. A single threshold neuron like the one above cannot solve it, because no straight line separates its 1s from its 0s. A **hidden layer** lets several neurons combine their decisions to solve it, as shown below.
 
 ![The XOR 0s and 1s occupy opposite corners of a square, so a straight line cannot separate the two groups.](/materials/Assets/Connectionist%20AI/Static/xor-boundary.svg)
 
@@ -179,3 +146,35 @@ for input1 in (0, 1):
 - **"AI means neural networks."** AI also includes symbolic methods, search, probabilistic models and more.
 
 ![During training, targets help update the weights. During prediction, the weights stay fixed.](/materials/Assets/Connectionist%20AI/Static/train-vs-use.svg)
+
+## Key Takeaways
+- Connectionism builds intelligence from many simple connected units whose weights are learned.
+- It excels at messy, perceptual data; symbolic AI excels at explicit logic.
+- Data, compute and better algorithms made deep learning take off around 2012.
+- A single neuron is limited; layers give networks their power.
+
+---
+
+## Practice Questions
+
+1. In one sentence, what is the main idea of connectionism?
+2. What in an artificial network plays the role of a synapse?
+3. Give one strength and one weakness of connectionist AI versus symbolic AI.
+4. What is "distributed representation"?
+5. Which training method was popularised for multi-layer networks in 1986?
+6. Which logic function can a single neuron *not* learn?
+7. Name the three ingredients behind the deep learning boom.
+8. True or False: Artificial neural networks are accurate simulations of the brain.
+
+---
+
+## Answer Key
+
+1. Intelligence emerges from many simple connected units whose connection strengths are learned.
+2. The weight.
+3. Strength: handles messy data like images. Weakness: hard to interpret (or needs lots of data).
+4. A concept is spread across many units, and each unit helps represent many concepts.
+5. Backpropagation.
+6. XOR.
+7. Data, compute (GPUs), better algorithms.
+8. False. They are loose, simplified inspirations.

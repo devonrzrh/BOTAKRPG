@@ -483,6 +483,7 @@
   .battle-decision
   h2 {
   font-size: 20px;
+  white-space: pre-wrap;
 }
 @media (max-width: 700px) {
   .app.gameplay-battle .battle-layout-console .battle-player-hud {

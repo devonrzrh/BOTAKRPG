@@ -2,7 +2,6 @@
 
 **Level:** Beginner to Intermediate | **Reading time:** ~45 minutes
 
-## Learning Objectives
 ## Contents
 
 - [Learning Objectives](#learning-objectives)
@@ -20,6 +19,8 @@
 - [Practice Questions](#practice-questions)
 - [Answer Key](#answer-key)
 
+## Learning Objectives
+
 - Why a single number is not enough, and what a forecast distribution is
 - Quantiles, prediction intervals and how to read them
 - Three ways neural networks produce probabilistic forecasts
@@ -34,6 +35,8 @@
 A **point forecast** says: *"Demand next week will be 100 units."*
 
 A **probabilistic forecast** says: *"Demand will most likely be near 100, with an 80% chance it falls between 70 and 135."*
+
+Here the 80% is the model's estimate of the chance that the week's total demand lands inside that range. If you stock 100 units and customers want 120, you run short even though 120 falls inside the forecast range.
 
 Why this matters:
 - **Risk-aware decisions.** Stocking 100 units is very different if demand could be 99–101 versus 20–300.

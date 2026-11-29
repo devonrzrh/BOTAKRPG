@@ -14,7 +14,6 @@ source: Source/Content/Markdown/3_Connectionist-AI/07 online and incremental
 
 **Level:** Beginner to Intermediate | **Reading time:** ~40 minutes
 
-## Learning Objectives
 ## Contents
 
 - [Learning Objectives](#learning-objectives)
@@ -31,6 +30,8 @@ source: Source/Content/Markdown/3_Connectionist-AI/07 online and incremental
 - [Key Takeaways](#key-takeaways)
 - [Practice Questions](#practice-questions)
 - [Answer Key](#answer-key)
+
+## Learning Objectives
 
 - Batch vs incremental vs online learning, and when each fits
 - How an online update works, with numbers
@@ -227,21 +228,34 @@ Also useful:
 ## 7. Code Examples
 
 ### 7.1 scikit-learn `partial_fit`
+
+Each mini-batch below contains a single numeric feature and binary class labels.
+
 ```python
 from sklearn.linear_model import SGDClassifier
-import numpy as np
 
-clf = SGDClassifier(loss="log_loss")
-classes = np.array([0, 1])            # must be declared on the first call
+batches = [
+    ([[0.0], [2.0]], [0, 1]),
+    ([[3.0], [0.1]], [1, 0]),
+]
+clf = SGDClassifier(loss="log_loss", random_state=0)
 
-for X_batch, y_batch in data_stream():            # your stream of mini-batches
-    clf.partial_fit(X_batch, y_batch, classes=classes)
+for X_batch, y_batch in batches:
+    clf.partial_fit(X_batch, y_batch, classes=[0, 1])
+print(clf.predict([[3.0]]))   # [1]
 ```
 
 ### 7.2 Prequential loop with `river` (a streaming ML library)
+
 ```python
 from river import linear_model, preprocessing, metrics
 
+stream = [
+    ({"value": 0.0}, False),
+    ({"value": 2.0}, True),
+    ({"value": 3.0}, True),
+    ({"value": 0.1}, False),
+]
 model = preprocessing.StandardScaler() | linear_model.LogisticRegression()
 metric = metrics.Accuracy()
 
@@ -261,6 +275,7 @@ seen = 0                                  # samples seen so far
 
 def online_step(model, opt, loss_fn, x, y):
     global seen
+    replay = random.sample(buffer, min(31, len(buffer)))
     seen += 1
     # reservoir sampling: every sample seen so far has an equal chance of being kept
     if len(buffer) < BUF_SIZE:
@@ -270,8 +285,7 @@ def online_step(model, opt, loss_fn, x, y):
         if j < BUF_SIZE:
             buffer[j] = (x, y)
 
-    replay = random.sample(buffer, min(31, len(buffer)))  # samples replayed from the buffer
-    batch = replay + [(x, y)]                             # always include the new one
+    batch = replay + [(x, y)]  # Include the current observation once.
     xb = torch.stack([b[0] for b in batch])
     yb = torch.stack([b[1] for b in batch])
 

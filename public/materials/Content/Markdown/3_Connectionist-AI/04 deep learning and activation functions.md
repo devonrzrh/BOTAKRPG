@@ -13,41 +13,6 @@
 - [Practice Questions](#practice-questions)
 - [Answer Key](#answer-key)
 
-## Key Takeaways
-- Depth lets networks build features in stages; activations make that useful.
-- Without non-linear activations, any network collapses to a linear model.
-- **ReLU** for hidden layers, **sigmoid/softmax/linear** for outputs, depending on the task.
-- Vanishing gradients come from repeated multiplication by small derivatives; ReLU, good initialisation, normalisation and skip connections can reduce it.
-
----
-
-## Practice Questions
-
-1. Why can't stacked linear layers learn curved boundaries?
-2. Compute ReLU(−2), ReLU(3.5), sigmoid(0).
-3. Output activation for (a) spam/not spam, (b) digits 0–9, (c) house price?
-4. Softmax of `[1, 1, 1]`?
-5. What is the maximum slope of sigmoid?
-6. What is "dying ReLU" and one fix?
-7. Name two ways to reduce vanishing gradients.
-8. Which activation suits an output that must be strictly positive?
-9. Which initialisation pairs with ReLU?
-
----
-
-## Answer Key
-
-1. They collapse into a single linear function.
-2. 0, 3.5, 0.5.
-3. (a) Sigmoid, (b) Softmax, (c) Linear.
-4. Each 1/3 ≈ 0.333.
-5. 0.25.
-6. A neuron stuck outputting 0 has zero gradient and stops learning. Fix: Leaky ReLU.
-7. E.g. ReLU activations, residual connections, batch/layer normalisation, He initialisation.
-8. Softplus. ReLU can output zero, so it does not guarantee a strictly positive output.
-9. He initialisation.
-
-
 ## 1. What Is Deep Learning?
 
 **Deep learning** is machine learning with neural networks that have **many hidden layers**. Each layer transforms its input into a slightly more abstract representation:
@@ -78,16 +43,18 @@ This is called **hierarchical feature learning**. Before deep learning, engineer
 
 ## 2. Why We Need Activation Functions
 
-Without an activation, every layer is linear: `y = W·x + b`. Stacking two linear layers:
+Try it with one number first. Let the first layer double its input and add 1, and let the second triple that result and subtract 1. The two layers together do `3 × (2x + 1) − 1 = 6x + 2`. This still draws a straight line. A ReLU in between sets negative values to zero, which can add a bend.
+
+Multiplying by weights and adding a bias, as in `y = W·x + b`, is called an **affine** transformation. Stacking two such layers without activations gives:
 
 ```
 y1 = W1·x + b1
 y2 = W2·y1 + b2 = W2·(W1·x + b1) + b2 = (W2·W1)·x + (W2·b1 + b2)
 ```
 
-That is just **one** linear layer with a new weight matrix. No matter how many linear layers you stack, the result is still a straight-line (linear) function. It can never learn XOR, curved boundaries, or anything non-linear.
+That is one affine layer with a new weight matrix and bias. If we use one output score to choose between two classes, comparing that score with a threshold gives a straight boundary for two inputs. No straight boundary can separate the XOR examples.
 
-An **activation function** is a non-linear function applied after each layer's sum. It is what allows depth to add power.
+An **activation function** transforms the result after a layer adds its weighted inputs and biases. Nonlinear activations in hidden layers let the network learn patterns that a single affine layer cannot represent.
 
 **Desirable properties of an activation**
 - **Non-linear**
@@ -283,7 +250,7 @@ model = nn.Sequential(
     nn.Linear(64, 32), nn.ReLU(),
     nn.Linear(32, 3)          # 3 raw scores (logits)
 )
-# For multi-class, use nn.CrossEntropyLoss(), which applies softmax internally.
+# For multi-class training, pass these raw scores directly to nn.CrossEntropyLoss().
 ```
 
 ## 8. Common Mistakes
@@ -292,3 +259,37 @@ model = nn.Sequential(
 - Putting an activation on a **regression output** that should be unbounded.
 - Using **ReLU on an output that can be negative**.
 - Initialising all weights to the same value.
+
+## Key Takeaways
+- Depth lets networks build features in stages; activations make that useful.
+- Without non-linear activations, any network collapses to a linear model.
+- **ReLU** for hidden layers, **sigmoid/softmax/linear** for outputs, depending on the task.
+- Vanishing gradients come from repeated multiplication by small derivatives; ReLU, good initialisation, normalisation and skip connections can reduce it.
+
+---
+
+## Practice Questions
+
+1. Why can't stacked linear layers learn curved boundaries?
+2. Compute ReLU(−2), ReLU(3.5), sigmoid(0).
+3. Output activation for (a) spam/not spam, (b) digits 0–9, (c) house price?
+4. Softmax of `[1, 1, 1]`?
+5. What is the maximum slope of sigmoid?
+6. What is "dying ReLU" and one fix?
+7. Name two ways to reduce vanishing gradients.
+8. Which activation suits an output that must be strictly positive?
+9. Which initialisation pairs with ReLU?
+
+---
+
+## Answer Key
+
+1. Without nonlinear activations, the layers collapse into a single affine function. Comparing its output score with a threshold gives a flat decision boundary.
+2. 0, 3.5, 0.5.
+3. (a) Sigmoid, (b) Softmax, (c) Linear.
+4. Each 1/3 ≈ 0.333.
+5. 0.25.
+6. A neuron stuck outputting 0 has zero gradient and stops learning. Fix: Leaky ReLU.
+7. E.g. ReLU activations, residual connections, batch/layer normalisation, He initialisation.
+8. Softplus. ReLU can output zero, so it does not guarantee a strictly positive output.
+9. He initialisation.

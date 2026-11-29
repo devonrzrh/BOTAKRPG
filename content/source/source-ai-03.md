@@ -1,16 +1,16 @@
 ---
 type: lesson
 id: source-ai-03
-title: Applications of Neural Networks (Brief)
+title: Applications of Neural Networks
 topic: ai
-summary: Chapter 3 · Applications of Neural Networks (Brief)
+summary: Chapter 3 · Applications of Neural Networks
 prerequisites:
   - source-ai-02
 source: Source/Content/Markdown/3_Connectionist-AI/03 applications of neural
   networks.md
 ---
 
-# Chapter 3: Applications of Neural Networks (Brief)
+# Chapter 3: Applications of Neural Networks
 ## Contents
 
 - [1. Why So Many Applications?](#1-why-so-many-applications)
@@ -24,36 +24,9 @@ source: Source/Content/Markdown/3_Connectionist-AI/03 applications of neural
 - [Practice Questions](#practice-questions)
 - [Answer Key](#answer-key)
 
-## Key Takeaways
-- The same core idea adapts to many tasks by choosing the right architecture.
-- Match the **metric** to the real-world cost of errors.
-- Start with a baseline; deploy with monitoring.
-- Neural networks are powerful but not always the best tool.
-
----
-
-## Practice Questions
-
-1. Match task to model: (a) defect photos, (b) translation, (c) unusual machine behaviour, no fault labels.
-2. Name two situations where a neural network is a poor choice.
-3. Why track recall, not just accuracy, in fraud detection?
-4. Why monitor a model after deployment?
-5. What baseline would you try first on a plain spreadsheet dataset?
-6. Name one risk of using biased training data.
-
----
-
-## Answer Key
-
-1. (a) CNN, (b) Transformer, (c) Autoencoder.
-2. E.g. tiny datasets; a simple rule already works; full explainability required.
-3. Fraud is rare, so a model can be highly "accurate" while missing most fraud.
-4. Real-world data changes, so performance can silently degrade.
-5. Gradient boosting or a linear model.
-6. The model learns and repeats unfair patterns, harming some groups.
-
-
 ## 1. Why So Many Applications?
+
+For each application below, ask three questions. What goes into the model? What comes out? What kind of mistake matters most? A **metric** is a number that helps measure performance. A **baseline** is a simple approach you compare the model against to see whether it improves on it.
 
 Neural networks are **universal function approximators**: with suitable activations and enough units, they can approximate any continuous function on a closed, bounded input domain to any desired accuracy. This does not guarantee that training will find the right weights or that the model will generalise well. Different architectures (Chapter 2) specialise the idea for images, sequences, graphs and more. This is why the same toolbox spans medicine, finance, entertainment and engineering.
 
@@ -206,3 +179,31 @@ Most applications fall into a few **task types**:
 - **Transparency:** document what the model is for, its data, and its limits.
 
 ![The same model scores 90 percent overall, 98 percent on one group, and 82 percent on an equally sized group.](/materials/Assets/Connectionist%20AI/Static/subgroup-evaluation.svg)
+
+## Key Takeaways
+- The same core idea adapts to many tasks by choosing the right architecture.
+- Match the **metric** to the real-world cost of errors.
+- Start with a baseline; deploy with monitoring.
+- Neural networks are powerful but not always the best tool.
+
+---
+
+## Practice Questions
+
+1. Match task to model: (a) defect photos, (b) translation, (c) unusual machine behaviour, no fault labels.
+2. Name two situations where a neural network is a poor choice.
+3. Why track recall, not just accuracy, in fraud detection?
+4. Why monitor a model after deployment?
+5. What baseline would you try first on a plain spreadsheet dataset?
+6. Name one risk of using biased training data.
+
+---
+
+## Answer Key
+
+1. (a) CNN, (b) Transformer, (c) Autoencoder.
+2. E.g. tiny datasets; a simple rule already works; full explainability required.
+3. Fraud is rare, so a model can be highly "accurate" while missing most fraud.
+4. Real-world data changes, so performance can silently degrade.
+5. Gradient boosting or a linear model.
+6. The model learns and repeats unfair patterns, harming some groups.

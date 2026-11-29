@@ -1,8 +1,8 @@
 import { readFile, readdir, mkdir, writeFile, cp, rm } from "node:fs/promises";
 import { createHash } from "node:crypto";
-import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { stringify } from "yaml";
+import { parseMarkdown } from "./compile-content";
 
 // Explicit refresh only. Builds consume the committed Markdown snapshot.
 const root = "Source";
@@ -125,7 +125,7 @@ for (const chapter of chapters) {
     "source-ai-05":
       "A target stock level is not an order quantity. An order must also account for inventory on hand, outstanding orders and backorders.",
     "source-ai-10":
-      "The PyTorch loop below requires an external Python environment with PyTorch installed. Its inputs have shape [batch, 10] and targets [batch, 1]. Provide train_loader and val_loader before running it. For validation with unequal batch sizes, accumulate batch mean loss multiplied by batch size, then divide by the total number of examples; averaging batch means equally overweights a smaller final batch.",
+      "Run the PyTorch loop outside the game. If you adapt the example to use unequal validation batch sizes, multiply each batch's mean loss by its size, then divide the sum by the total number of examples. Averaging batch means equally overweights a smaller final batch.",
   };
   if (notes[chapter.id])
     body += `\n\n## Reading note\n\n${notes[chapter.id]}\n`;
@@ -172,152 +172,12 @@ await writeFile(
   `---\n${stringify({ type: "lesson", id: "source-guide", title: "Module guide", topic: "algorithms", summary: "Curriculum map and original resources", source: "Source/Content/Markdown/Module Outline.md" })}---\n\n${outline}\n\n## Reading and running examples\n\nStart with the Python chapter. Maze scripts run in the game's Python worker using its maze API. General examples may use normal Python; PyTorch examples need a separate Python environment with PyTorch installed. The maze worker does not provide PyTorch or arbitrary application data.\n\n[Full test bank](#lesson=source-test-bank)\n\n## Supplementary materials\n\n${supplementary.join("\n")}\n`,
 );
 
-const pdf = "BOTAK_Stage2_TestBank_V1_Robot_InstantAnswers.pdf";
-const raw = execFileSync(
-  "pdftotext",
-  ["-raw", "-enc", "UTF-8", `${root}/${pdf}`, "-"],
-  { encoding: "utf8" },
+const bank = await readFile("content/source/test-bank.md", "utf8");
+const questions = parseMarkdown(bank, "content/source/test-bank.md").filter(
+  (entity) => entity.type === "question",
 );
-const clean = raw
-  .split("\f")
-  .map((page) =>
-    page
-      .split(/\r?\n/)
-      .filter((line) => {
-        const s = line.trim();
-        return !/^(?:[ABCK★]|\d+|B\.O\.T\.A\.K\..*|TEST BANK V1\.0.*|MISSION MAP|MISSION PROGRESS|ANSWER KEY|PART [ABC] ·.*|‹ BACK|KEY ›|SHOW|SHOW MODEL ANSWER|NEXT PAGE >>|▌ .*|More questions on the next page\.|You've got this!|Botak-Bot believes in you!|Systems check: all green!)$/.test(
-          s,
-        );
-      })
-      .join("\n"),
-  )
-  .join("\n");
-const firstKey = clean.indexOf("A1 TRUE ");
-if (firstKey < 0) throw new Error("PDF: missing answer key");
-const questionText = clean.slice(0, firstKey);
-const keyText = clean.slice(firstKey);
-const missionLesson: Record<number, string> = {
-  1: "source-alg-01",
-  2: "source-alg-02",
-  3: "source-alg-03",
-  4: "source-alg-06",
-  5: "source-ds-03",
-  6: "source-ds-05",
-  7: "source-ds-08",
-  8: "source-ai-02",
-  9: "source-ai-04",
-  10: "source-ai-05",
-  11: "source-ai-07",
-  12: "source-ai-09",
-};
-const questions = [];
-const study = [];
-for (const part of ["A", "B", "C"]) {
-  const count = part === "A" ? 40 : part === "B" ? 42 : 13;
-  for (let n = 1; n <= count; n++) {
-    const code = `${part}${n}`;
-    const match = questionText.match(
-      new RegExp(
-        `(?:^|\\n)${code}\\n((?:M\\d+\\n)+)([\\s\\S]*?)(?=TRUE FALSE|Pick an option|WORD COUNTER|SELECT ALL THAT APPLY)`,
-      ),
-    );
-    if (!match) throw new Error(`PDF: cannot extract ${code}`);
-    const mission = Number(match[1].match(/M(\d+)/)![1]);
-    let text = match[2].trim().replace(/\n+/g, " ");
-    let answer: number[] = [],
-      explanation = "",
-      options: string[] = [];
-    if (part !== "C") {
-      const key = keyText.match(
-        new RegExp(
-          `(?:^|\\n)${code} (${part === "A" ? "TRUE|FALSE" : "[A-D](?:, [A-D])*"}) ([\\s\\S]*?)(?=\\n[ABC]\\d+(?: |\\n)|$)`,
-        ),
-      );
-      if (!key) throw new Error(`PDF: cannot extract key ${code}`);
-      explanation = key[2]
-        .split("▶ PART")[0]
-        .replace(/‹ BACK/g, "")
-        .trim()
-        .replace(/\n+/g, " ");
-      if (part === "A") {
-        options = ["True", "False"];
-        answer = [key[1] === "TRUE" ? 0 : 1];
-      } else {
-        const original = match[2].trim();
-        const optionStart = [...original.matchAll(/^A /gm)].at(-1)?.index ?? -1;
-        if (optionStart < 0) throw new Error(`PDF: missing options ${code}`);
-        const optionText = original
-          .slice(optionStart)
-          .trim()
-          .replace(/\n+/g, " ");
-        text = original.slice(0, optionStart).trim().replace(/\n+/g, " ");
-        const parts = optionText.match(/^A (.*?) B (.*?) C (.*?) D (.*)$/);
-        if (!parts)
-          throw new Error(`PDF: ambiguous options ${code}: ${optionText}`);
-        options = parts!.slice(1);
-        // A vertex named D is text, not the fourth option label.
-        if (code === "B12")
-          options = [
-            "A, B, D, E, C, F",
-            "A, B, C, D, E, F",
-            "A, C, F, B, E, D",
-            "D, E, B, F, C, A",
-          ];
-        answer = key[1].split(", ").map((c) => c.charCodeAt(0) - 65);
-      }
-      if (code === "B13")
-        text = text.replace(
-          "Using the same tree",
-          "A tree has root A; A's children are B and C; B's children are D and E; C's child is F. Using this tree",
-        );
-      const overrides: Record<string, string> = {
-        A22: "source-alg-04",
-        A23: "source-ds-06",
-        A25: "source-ds-09",
-        A32: "source-ai-03",
-        A34: "source-ai-06",
-        A37: "source-ai-08",
-        A40: "source-ai-10",
-        B23: "source-ds-06",
-        B24: "source-ds-09",
-        B27: "source-ds-09",
-        B30: "source-ai-10",
-        B33: "source-ai-03",
-        B35: "source-ai-06",
-        B36: "source-ai-06",
-        B38: "source-ai-08",
-        B39: "source-ai-08",
-        B42: "source-ai-10",
-      };
-      questions.push({
-        type: "question",
-        id: `bank-${code.toLowerCase()}`,
-        title: `Test bank ${code}`,
-        lesson: overrides[code] ?? missionLesson[mission],
-        format: answer.length > 1 ? "multiple" : "choice",
-        prompt: text,
-        options,
-        answer,
-        explanation,
-      });
-    } else {
-      const key = keyText.match(
-        new RegExp(
-          `(?:^|\\n)${code}\\n(?:M\\d+\\n)+KEY POINTS[^\\n]*\\n([\\s\\S]*?)(?=\\nC\\d+\\n|REVIEW RECORD|$)`,
-        ),
-      );
-      if (!key) throw new Error(`PDF: cannot extract model answer ${code}`);
-      explanation = key[1].trim();
-    }
-    study.push(
-      `## ${code}\n\n${text}\n\n${options.map((o, i) => `${String.fromCharCode(65 + i)}. ${o}`).join("\n")}\n\n<details><summary>Answer and explanation</summary>\n\n${answer.length ? `**${answer.map((i) => options[i]).join("; ")}**\n\n` : ""}${explanation}\n\n</details>`,
-    );
-  }
-}
-await writeFile(
-  "content/source/test-bank.md",
-  `---\n${stringify({ type: "lesson", id: "source-test-bank", title: "Test bank", topic: "algorithms", summary: "95 questions and explained answers", source: `Source/${pdf}` })}---\n\n[Open the original illustrated test bank](/materials/${pdf})\n\nOpen-ended exercises are self-assessed. Use your book notes to keep your answers.\n\n${study.join("\n\n")}\n\n${questions.map((q) => `\`\`\`question\n${stringify(q)}\`\`\``).join("\n\n")}\n`,
-);
+const openEnded = [...bank.matchAll(/^## C\d+$/gm)].length;
+
 const files: {
   path: string;
   sha256: string;
@@ -378,11 +238,11 @@ for (const file of files.filter(
 await writeFile(
   "content/source-manifest.json",
   JSON.stringify(
-    { chapters, questions: questions.length, openEnded: 13, files },
+    { chapters, questions: questions.length, openEnded, files },
     null,
     2,
   ) + "\n",
 );
 console.log(
-  `Imported ${chapters.length} chapters, ${questions.length} battle questions, 13 written exercises, ${files.length} original files.`,
+  `Imported ${chapters.length} chapters, ${questions.length} battle questions, ${openEnded} written exercises, ${files.length} original files.`,
 );

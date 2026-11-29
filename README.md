@@ -22,7 +22,6 @@ Keep the launcher window open while you play. The first setup needs internet acc
 - **Node.js 22 or newer** (includes npm). Check with `node --version` and `npm --version`.
 - A modern desktop browser with **WebGPU** or **WebGL2**. The app tries WebGPU first and falls back to WebGL2. Phones and tablets are unsupported.
 - No Python installation is required for normal play: Python runs in the browser through Pyodide.
-- Optional: **Poppler** (`pdftotext` on `PATH`) only if you want to re-import the untracked `Source/` material with `npm run source:import`.
 
 Start the development server with the following commands. The source also
 includes `SetupAndRun.sh` for macOS and Linux.
@@ -93,11 +92,11 @@ Without them the app explains that Python is unavailable and the manual activiti
 
 Quests now follow the material chapters. Choose a subject on the quest screen, then **Chapter quests**. Each chapter introduces a concept, shows a worked example, offers guided practice with explanations, and leads into its encounter check. The full chapter stays available through **Read chapter**. See [chapter learning flow](docs/chapter-learning.md).
 
-All 31 supplied chapters are available through **Bookshelf → open a volume → Contents**. Choose a large paged **Book** or continuous **Fullscreen** view. Tools provides text sizes, bookmarks, and personal notes; Contents searches the full text and jumps to sections. Click diagrams to enlarge and zoom them. See [reading controls](docs/reading.md). The module guide includes supplied review records and supporting indexes. The test-bank book includes all 95 questions and explanations; its 13 written exercises are self-assessed.
+All 31 supplied chapters are available through **Bookshelf → open a volume → Contents**. Choose a large paged **Book** or continuous **Fullscreen** view. Tools provides text sizes, bookmarks, and personal notes; Contents searches the full text and jumps to sections. Click diagrams to enlarge and zoom them. See [reading controls](docs/reading.md). The Stage 3 test-bank book includes 103 questions and explanations, including 17 self-assessed written exercises.
 
 The three curriculum branches continue through their subject chapters and end at Route Warden, Archive Keeper or Signal Mimic. Two playable story leads add the Supply district and Simulation facility, using the supplied inventory, forecasting, reinforcement-learning and model-evaluation lessons. Their bosses are Quartermaster and Warden, with battery scheduling, a searchable depot ledger and a changed-route evaluation between encounters. Recover all five branch clues, then reconstruct their evidence chain to unlock ECHO-7. The final outcome is recorded in the clue ledger. **Pursue lead** resumes the next unfinished activity; materials and activity-specific dialogue stay available from the quest graph. First-clear rewards cannot be claimed twice.
 
-`content/source/` is the committed, playable Markdown edition. `public/materials/` preserves every supplied file unchanged, and `content/source-manifest.json` records checksums and chapter IDs. Normal builds work without the untracked `Source/` folder or PDF tools. To refresh from an updated `Source/`, install Poppler (`pdftotext` on PATH), then run `npm run source:import`. See [coverage and editorial changes](docs/source-coverage.md).
+`content/source/` is the committed, playable Markdown edition. `public/materials/` preserves the source curriculum archive, and `content/source-manifest.json` records checksums and chapter IDs. To refresh the curriculum, update the files under `Source/` and run `npm run source:import`. Update the Stage 3 test bank in `content/source/test-bank.md`. See [coverage and editorial changes](docs/source-coverage.md).
 
 ## Onboarding and field tips
 

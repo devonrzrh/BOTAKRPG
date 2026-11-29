@@ -941,7 +941,9 @@ export function BattleScreen(p: Props) {
                           ? `#${p.answer.indexOf(index) + 1}`
                           : position + 1}
                       </span>
-                      {text}
+                      {q.id.startsWith("bank-b")
+                        ? `${String.fromCharCode(65 + index)}. ${text}`
+                        : text}
                     </button>
                   ))}
                 </div>

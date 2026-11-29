@@ -328,6 +328,7 @@
   overflow: auto;
 }
 .app .book-reader .markdown summary {
+  color: #463d2e;
   cursor: pointer;
   padding: 10px;
   border: 1px solid #aa9673;

@@ -1,19 +1,18 @@
 ---
 type: lesson
 id: source-ai-08
-title: Recommendation Systems (Brief)
+title: Recommendation Systems
 topic: ai
-summary: Chapter 8 · Recommendation Systems (Brief)
+summary: Chapter 8 · Recommendation Systems
 prerequisites:
   - source-ai-07
 source: Source/Content/Markdown/3_Connectionist-AI/08 recommendation systems.md
 ---
 
-# Chapter 8: Recommendation Systems (Brief)
+# Chapter 8: Recommendation Systems
 
 **Level:** Beginner | **Reading time:** ~25 minutes
 
-## Learning Objectives
 ## Contents
 
 - [Learning Objectives](#learning-objectives)
@@ -25,6 +24,8 @@ source: Source/Content/Markdown/3_Connectionist-AI/08 recommendation systems.md
 - [Key Takeaways](#key-takeaways)
 - [Practice Questions](#practice-questions)
 - [Answer Key](#answer-key)
+
+## Learning Objectives
 
 - What recommender systems do and the data they use
 - Content-based, collaborative, matrix factorisation and neural approaches

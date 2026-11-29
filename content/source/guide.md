@@ -30,20 +30,28 @@ Our project will cover three interconnected areas: **algorithms, data structures
 ### b. Data Structures
 
 * [Introduction to Data Structures](#lesson=source-ds-01)
+* [Linear Data Structures](#lesson=source-ds-02)
 * [Arrays](#lesson=source-ds-03)
+* [Linked List](#lesson=source-ds-04)
 * [Stacks](#lesson=source-ds-05)
 * [Queues](#lesson=source-ds-06)
-* [Linked lists](#lesson=source-ds-04)
+* [Nonlinear Data Structures](#lesson=source-ds-07)
+* [Trees](#lesson=source-ds-08)
 * [Graphs](#lesson=source-ds-09)
-* [Binary Search Trees](#lesson=source-ds-08)
 * [Data Versioning](#lesson=source-ds-10)
 
 ### c. Connectionist Artificial Intelligence
 
+On your first pass, work through the chapters in order. Start with the worked examples and diagrams, and try the questions you can answer by hand. Come back to the code and more advanced formulas once you can explain the main ideas.
+
+* **Chapters 1–4:** Trace how a neuron turns inputs into an output, then follow one weight update. Explain how an activation function can change the output.
+* **Chapters 5–8:** Use examples to distinguish predicting a number, describing uncertainty, updating a model as data arrives, and ranking items for a user.
+* **Chapters 9–10:** Compare learning from rewards with learning from known answers. Check whether a model works on examples it did not train on.
+
 * [Introduction to Connectionist AI](#lesson=source-ai-01)
 * [Basic concept, terminology and architectures of Neural Networks](#lesson=source-ai-02)
 * [Application of Neural Networks](#lesson=source-ai-03)
-* [Deep learning and Activaction Functions](#lesson=source-ai-04)
+* [Deep Learning and Activation Functions](#lesson=source-ai-04)
 * [Demand Forecasting & Time-Series Forecasting](#lesson=source-ai-05)
 * [Probabilistic Forecasting](#lesson=source-ai-06)
 * [Online & Incremental Learning](#lesson=source-ai-07)

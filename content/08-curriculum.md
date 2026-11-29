@@ -1369,7 +1369,7 @@ clue:
 ```entity
 type: activity
 id: encounter-source-ai-01
-title: Introduction to Connectionist AI (Brief)
+title: Introduction to Connectionist AI
 template: battle
 lesson: source-ai-01
 enemy:
@@ -1438,7 +1438,7 @@ enemy:
 ```entity
 type: activity
 id: encounter-source-ai-03
-title: Applications of Neural Networks (Brief)
+title: Applications of Neural Networks
 template: battle
 lesson: source-ai-03
 enemy:
@@ -1609,7 +1609,7 @@ enemy:
 ```entity
 type: activity
 id: encounter-source-ai-08
-title: Recommendation Systems (Brief)
+title: Recommendation Systems
 template: battle
 lesson: source-ai-08
 enemy:

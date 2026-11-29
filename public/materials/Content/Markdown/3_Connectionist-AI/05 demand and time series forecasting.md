@@ -2,7 +2,6 @@
 
 **Level:** Beginner | **Reading time:** ~50 minutes
 
-## Learning Objectives
 ## Contents
 
 - [Learning Objectives](#learning-objectives)
@@ -21,6 +20,8 @@
 - [Key Takeaways](#key-takeaways)
 - [Practice Questions](#practice-questions)
 - [Answer Key](#answer-key)
+
+## Learning Objectives
 
 - What a time series is, and what demand forecasting is for
 - Trend, seasonality, stationarity, autocorrelation
@@ -126,11 +127,18 @@ X, y = make_windows(np.array([10, 12, 13, 15, 14, 16, 18]), window=3)
 - **Static features:** product category, store location, size
 
 ### 4.2 Cyclical Encoding (for features like hour or month)
+
 ```python
-hour_sin = np.sin(2*np.pi*hour/24)
-hour_cos = np.cos(2*np.pi*hour/24)
+from math import cos, pi, sin
+
+hour = 23
+angle = 2 * pi * hour / 24
+hour_sin = sin(angle)
+hour_cos = cos(angle)
+print(round(hour_sin, 3), round(hour_cos, 3))
 ```
-This tells the network that hour 23 and hour 0 are close.
+
+At hour 23, the output is `-0.259 0.966`. Try changing `hour` to `0`. The two pairs of coordinates are close on the circle.
 
 ![The twenty-four hours are placed on a circle. Hours twenty-three and zero are neighbors on the circle, illustrating sine and cosine encoding.](../../../Assets/Connectionist%20AI/Static/ts-cyclic-clock.svg)
 
@@ -198,12 +206,22 @@ opt = torch.optim.Adam(model.parameters(), lr=1e-3)
 
 ![Each recurrent step combines the current input with the previous hidden state.](../../../Assets/Connectionist%20AI/Animated/rnn-state.svg)
 
-**Scaling.** Compute the mean and standard deviation on the **training period only**, then apply them to validation and test data:
+**Scaling.** Compute the mean and standard deviation on the **training period only**, then reuse them for validation and test data. For a constant training series, use a scale of 1 so standardisation just subtracts the training mean.
+
 ```python
+import numpy as np
+
+train = np.array([10., 10., 10.])
+val = np.array([10., 12.])
+
 mu, sd = train.mean(), train.std()
-train_s, val_s = (train - mu)/sd, (val - mu)/sd
-# remember to invert the scaling on predictions: pred * sd + mu
+scale = sd if sd > 0 else 1.0
+train_s = (train - mu) / scale
+val_s = (val - mu) / scale
+# Invert the scaling on predictions with pred * scale + mu.
 ```
+
+Here `train_s` is `[0., 0., 0.]` and `val_s` is `[0., 2.]`.
 
 ## 8. Preparing and Splitting Data Correctly
 

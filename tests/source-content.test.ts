@@ -56,6 +56,8 @@ it("resolves chapter contents anchors and repaired module-guide links", async ()
   const guide = content.entities.find((e) => e.id === "source-guide")!;
   if (guide.type !== "lesson") throw new Error("Missing guide");
   expect(guide.title).toBe("Module guide");
+  for (const chapter of manifest.chapters)
+    expect(guide.body).toContain(`](#lesson=${chapter.id})`);
   expect(guide.body).toContain(
     "[Introduction to Python Programming](#lesson=source-alg-00)",
   );
@@ -134,13 +136,29 @@ it("provides non-animated editions of all animated illustrations for reduced mot
     );
   }
 });
-it("imports all 82 objective questions and all 13 written exercises with their explained answers", () => {
+it("includes the Stage 3 objective questions and written exercises with their explained answers", async () => {
   expect(questions.filter((q) => q.id.startsWith("bank-a"))).toHaveLength(40);
-  expect(questions.filter((q) => q.id.startsWith("bank-b"))).toHaveLength(42);
+  expect(questions.filter((q) => q.id.startsWith("bank-b"))).toHaveLength(46);
   const book = content.entities.find((e) => e.id === "source-test-bank");
-  expect(
-    book?.type === "lesson" && [...book.body.matchAll(/^## C\d+$/gm)].length,
-  ).toBe(13);
+  if (book?.type !== "lesson") throw new Error("Missing test bank");
+  expect([...book.body.matchAll(/^## C\d+$/gm)]).toHaveLength(17);
+  expect(book.body).toContain("## Optional final mission practice");
+  expect(book.body).toContain(`](/${book.source})`);
+  expect((await stat(`public/${book.source}`)).isFile()).toBe(true);
+  expect(questions.find((q) => q.id === "bank-b43")?.prompt).toContain(
+    "\ntotal = 0\nfor price in prices:\n    total += price",
+  );
+  for (const [id, lesson, answer] of [
+    ["bank-b43", "source-alg-00", 1],
+    ["bank-b44", "source-ai-02", 3],
+    ["bank-b45", "source-ds-10", 0],
+    ["bank-b46", "source-ai-06", 2],
+  ]) {
+    expect(questions.find((q) => q.id === id)).toMatchObject({
+      lesson,
+      answer: [answer],
+    });
+  }
   expect(
     questions.every((q) => q.prompt.length > 10 && q.explanation.length > 20),
   ).toBe(true);

@@ -47,7 +47,7 @@ If the input size doubles, approximately how does worst-case work change for lin
 
 ### 3.1 Remember, Time complexity is concerned  with how the amount of work grows as input gets larger.
 
-For the growth labels used to describe these costs, see [Big O Notation](03%20binary%20search%20linear%20search%20and%20big%20o%20notation.md#big-o-notation).
+For the growth labels used to describe these costs, see [Big O Notation](03%20binary%20search%20linear%20search%20and%20big%20o%20notation.md#3-big-o-notation).
 
 
 ## References

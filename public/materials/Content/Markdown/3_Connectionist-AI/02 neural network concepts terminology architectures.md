@@ -16,40 +16,6 @@
 - [Practice Questions](#practice-questions)
 - [Answer Key](#answer-key)
 
-## Key Takeaways
-- A neuron = weighted sum + bias + activation.
-- A network is layers of neurons; parameters = weights + biases.
-- Training = forward pass, loss, backpropagation, update, repeated.
-- Choose the architecture to match the data's structure.
-
----
-
-## Practice Questions
-
-1. Compute a ReLU neuron with inputs `[2, 1]`, weights `[0.4, 0.6]`, bias `-1`.
-2. Parameters in a dense layer with 5 inputs and 3 neurons?
-3. 2,000 samples, batch size 250: how many iterations per epoch?
-4. Order these: update weights, forward pass, compute loss, backward pass.
-5. Which neural network architecture suits (a) photos, (b) spreadsheet, (c) translation?
-6. What problem do LSTM gates help solve?
-7. What does validation loss rising while training loss falls indicate?
-8. Why is a bias term useful?
-
----
-
-## Answer Key
-
-1. z = 0.8 + 0.6 − 1 = 0.4, ReLU → **0.4**.
-2. 5×3 + 3 = **18**.
-3. 2000 / 250 = **8**.
-4. Forward pass → loss → backward pass → update.
-5. (a) CNN, (b) MLP, (c) Transformer. For plain spreadsheet data, try gradient boosting or a linear model as a baseline first.
-6. Vanishing gradients and forgetting over long sequences.
-7. Overfitting.
-8. It shifts the activation threshold so the neuron isn't forced through the origin.
-
-
-
 ## 1. The Artificial Neuron
 
 ### 1.1 How Does an Artificial Neuron Work?
@@ -254,7 +220,7 @@ Backpropagation calculates how much each weight affects the loss. This informati
 
 For this example, we will only calculate the gradient for the output weight `v1 = 1.0` (from hidden neuron 1 to the output).
 
-Using the **chain rule**, we calculate:
+A **gradient** tells us the direction and rate at which loss changes near the current weight. In `dL/dŷ`, read the notation as “how fast the loss changes when the prediction changes.” The weight affects the prediction, and the prediction affects the loss. The **chain rule** multiplies those two rates to find how the weight affects the loss:
 
 ```text
 dL/dŷ = 2(ŷ - y)
@@ -294,7 +260,7 @@ v1_new = 1.057
 
 The new weight is **1.057**, increased from 1.0.
 
-This adjustment moves the prediction closer to the target value of 1.
+With the other values fixed, the new prediction is `1.057 × 0.3 + (−0.5) × 0.9 + 0.2 = 0.0671`. That is closer to the target of 1 than the original prediction of 0.05, so the squared loss falls from 0.9025 to about 0.8703.
 
 ### 4.5 What Happens Next?
 
@@ -477,3 +443,35 @@ print(model(x).item())   # close to 1.0
 - Evaluating on training data only.
 - Using softmax **and** a loss that already includes softmax (e.g. PyTorch `CrossEntropyLoss` expects raw scores).
 - Making the network far bigger than the data justifies.
+
+## Key Takeaways
+- A neuron = weighted sum + bias + activation.
+- A network is layers of neurons; parameters = weights + biases.
+- Training = forward pass, loss, backpropagation, update, repeated.
+- Choose the architecture to match the data's structure.
+
+---
+
+## Practice Questions
+
+1. Compute a ReLU neuron with inputs `[2, 1]`, weights `[0.4, 0.6]`, bias `-1`.
+2. Parameters in a dense layer with 5 inputs and 3 neurons?
+3. 2,000 samples, batch size 250: how many iterations per epoch?
+4. Order these: update weights, forward pass, compute loss, backward pass.
+5. Which neural network architecture suits (a) photos, (b) spreadsheet, (c) translation?
+6. What problem do LSTM gates help solve?
+7. What does validation loss rising while training loss falls indicate?
+8. Why is a bias term useful?
+
+---
+
+## Answer Key
+
+1. z = 0.8 + 0.6 − 1 = 0.4, ReLU → **0.4**.
+2. 5×3 + 3 = **18**.
+3. 2000 / 250 = **8**.
+4. Forward pass → loss → backward pass → update.
+5. (a) CNN, (b) MLP, (c) Transformer. For plain spreadsheet data, try gradient boosting or a linear model as a baseline first.
+6. Vanishing gradients and forgetting over long sequences.
+7. Overfitting.
+8. It shifts the activation threshold so the neuron isn't forced through the origin.

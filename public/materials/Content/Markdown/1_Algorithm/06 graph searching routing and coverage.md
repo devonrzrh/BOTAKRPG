@@ -67,9 +67,7 @@ This particular graph is tree-shaped. With A chosen as its root, B and C are A's
 
 This specific traversal order is often used by **BFS**, one of our introductory pathfinding algorithms.
 
-Recall [the call stack](04%20recursion%20and%20call%20stack.md#call-stack): if stacks operate on the principle **LIFO**, then **queue** operates on **FIFO**
-
-**FIFO** = First in, First out. this is how **BFS** maintains this specific traversal order.
+The [call stack](04%20recursion%20and%20call%20stack.md#2-call-stack) uses **LIFO** (last in, first out). BFS uses a **FIFO** queue (first in, first out) to maintain this traversal order.
 
 2. Explore one branch as deeply as possible before **backtracking** to try another unvisited branch. This is DFS, rather than level-by-level exploration.
 
@@ -83,7 +81,7 @@ A > B > E > D > C > F > G
 ![DFS explores B and its children before the branch at C.](../../../Assets/Algorithms/Animated/dfs-traversal.svg)
 
 ## 3. Graph Searching
-[Graph Traversal](#graph-traversal) described visit orders without a target. A search adds a goal, such as finding vertex E.
+[Graph Traversal](#2-graph-traversal) described visit orders without a target. A search adds a goal, such as finding vertex E.
 
 Traversal can be used for searching by adding a target test. A target search can stop at a match; if no reachable vertex matches, it must report failure after exhausting the reachable vertices.
 

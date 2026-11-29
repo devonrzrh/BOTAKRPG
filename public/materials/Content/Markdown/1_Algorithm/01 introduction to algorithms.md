@@ -146,7 +146,7 @@ Algorithms can be represented in several ways, including natural language,pseudo
 ### 8.1 Pseudocode
 Informal,programming-like way of describing an algorithm without following the exact syntax of a particular programming language.
 
-pseudocode does not have a universal syntax. Recall the [sorting example](#implementation), we can represent sorting numbers in a nonempty list in pseudocode:
+pseudocode does not have a universal syntax. Recall the [sorting example](#3-implementation), we can represent sorting numbers in a nonempty list in pseudocode:
 The bounds below are inclusive. `length - 2 - i` keeps `j + 1` inside the unsorted portion. If an upper bound is below zero, that loop has no iterations.
 
 ```text

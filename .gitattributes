@@ -1,5 +1,6 @@
 # Preserve source archive checksums across Windows and Unix checkouts.
 public/materials/** -text -whitespace
+public/BOTAK_Stage3_Test_Bank_Interactive.pdf binary
 # Imported Markdown intentionally preserves source hard line breaks.
 content/source/** whitespace=-blank-at-eol
 SetupAndRun.bat text eol=crlf

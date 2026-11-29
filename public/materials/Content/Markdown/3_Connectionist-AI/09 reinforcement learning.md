@@ -2,7 +2,6 @@
 
 **Level:** Beginner to Intermediate | **Reading time:** ~55 minutes
 
-## Learning Objectives
 ## Contents
 
 - [Learning Objectives](#learning-objectives)
@@ -20,6 +19,8 @@
 - [Key Takeaways](#key-takeaways)
 - [Practice Questions](#practice-questions)
 - [Answer Key](#answer-key)
+
+## Learning Objectives
 
 - The reinforcement learning (RL) framework and its vocabulary
 - Markov decision processes, returns, value functions and the Bellman equation
@@ -215,18 +216,34 @@ A Q-table is impossible when states are huge or continuous (game pixels, robot s
 - Variants: **Double DQN** (reduces overestimation), **Dueling DQN**, **Prioritised replay**, **Rainbow** (combines many).
 - Works for **discrete actions**.
 
+This example performs one optimizer update on a synthetic batch of two transitions. The second transition ends an episode, so its target is just the reward.
 ```python
-import torch, torch.nn as nn
+from copy import deepcopy
+
+import torch
+from torch import nn
 
 q_net = nn.Sequential(nn.Linear(4, 64), nn.ReLU(),
                       nn.Linear(64, 64), nn.ReLU(),
                       nn.Linear(64, 2))            # 4-dim state, 2 actions
+target_net = deepcopy(q_net)
+opt = torch.optim.Adam(q_net.parameters(), lr=1e-3)
 
-# one training step (batch from replay buffer: s, a, r, s2, done)
+# Synthetic batch in the shape of a batch from the replay buffer.
+s = torch.zeros(2, 4)
+s2 = torch.ones(2, 4)
+a = torch.tensor([0, 1])
+r = torch.tensor([0.0, 1.0])
+done = torch.tensor([0.0, 1.0])
+gamma = 0.99
+
 with torch.no_grad():
     target = r + gamma * (1 - done) * target_net(s2).max(dim=1).values
 q_sa = q_net(s).gather(1, a.unsqueeze(1)).squeeze(1)
 loss = nn.functional.mse_loss(q_sa, target)
+opt.zero_grad()
+loss.backward()
+opt.step()
 ```
 
 ![Transitions are stored in replay memory, then sampled into training batches. A separate slowly updated target network supplies bootstrap values, while the online network is trained against those targets.](../../../Assets/Connectionist%20AI/Static/rl-replay-target.svg)

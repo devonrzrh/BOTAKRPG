@@ -93,7 +93,7 @@ what happens after we reach the base case?
 ![Returned values allow the waiting calls to finish, ending at 120.](../../../Assets/Algorithms/Animated/factorial-returns.svg)
 
 ## 2. Call Stack
-Recall the [recursion example](#what-is-recursion), and ask yourself again:
+Recall the [recursion example](#1-what-is-recursion), and ask yourself again:
 
 1. how does the program know where it left off?
 2. how does the program know which function it should return to?

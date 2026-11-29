@@ -128,7 +128,7 @@
     },
     {
       "id": "source-ai-01",
-      "title": "Introduction to Connectionist AI (Brief)",
+      "title": "Introduction to Connectionist AI",
       "topic": "ai",
       "file": "Content/Markdown/3_Connectionist-AI/01 introduction to connectionist ai.md"
     },
@@ -140,7 +140,7 @@
     },
     {
       "id": "source-ai-03",
-      "title": "Applications of Neural Networks (Brief)",
+      "title": "Applications of Neural Networks",
       "topic": "ai",
       "file": "Content/Markdown/3_Connectionist-AI/03 applications of neural networks.md"
     },
@@ -170,7 +170,7 @@
     },
     {
       "id": "source-ai-08",
-      "title": "Recommendation Systems (Brief)",
+      "title": "Recommendation Systems",
       "topic": "ai",
       "file": "Content/Markdown/3_Connectionist-AI/08 recommendation systems.md"
     },
@@ -187,8 +187,8 @@
       "file": "Content/Markdown/3_Connectionist-AI/10 model training and optimization.md"
     }
   ],
-  "questions": 82,
-  "openEnded": 13,
+  "questions": 86,
+  "openEnded": 17,
   "files": [
     {
       "path": "Assets/Algorithms/Animated/bfs-code-graph.svg",
@@ -2028,8 +2028,8 @@
     },
     {
       "path": "Content/Markdown/1_Algorithm/01 introduction to algorithms.md",
-      "sha256": "6fa12de8a44c6fa78dfd31ff958421b90cfe81c64b25dc67df811c107fdca30d",
-      "bytes": 7183,
+      "sha256": "da5f5692fc7adb7fa3115847a7facf28d5d32295424d9b55161edc339ee72057",
+      "bytes": 7185,
       "lesson": "source-alg-01"
     },
     {
@@ -2046,20 +2046,20 @@
     },
     {
       "path": "Content/Markdown/1_Algorithm/04 recursion and call stack.md",
-      "sha256": "91c09d6d13023f1bf9f6c8142f2c7ba1fb2b63cced916f699d5c091693220592",
-      "bytes": 5787,
+      "sha256": "b58fef0be9607de96bd52052f2e372fdc483f4bc4621b30c95cd5e9796daa3d8",
+      "bytes": 5789,
       "lesson": "source-alg-04"
     },
     {
       "path": "Content/Markdown/1_Algorithm/05 time complexity analysis.md",
-      "sha256": "84b66524857bede79baaf3c346c60c4b99dfcf592f0853b3f05e6bc033476038",
-      "bytes": 3319,
+      "sha256": "788d5e5381a567f3619bd75f8f7df7b0568c091d596fc2ac5d06f39f6df8e1ee",
+      "bytes": 3321,
       "lesson": "source-alg-05"
     },
     {
       "path": "Content/Markdown/1_Algorithm/06 graph searching routing and coverage.md",
-      "sha256": "cd78c66acacedd15387aabcbef80b65b4a5840669e2c91a16b4bc2f5c825950f",
-      "bytes": 12343,
+      "sha256": "824dd73a1b366b0407c170d3652a6aabe69a983441bfca0a4fb2262e1c60f0fe",
+      "bytes": 12280,
       "lesson": "source-alg-06"
     },
     {
@@ -2163,62 +2163,62 @@
     },
     {
       "path": "Content/Markdown/3_Connectionist-AI/01 introduction to connectionist ai.md",
-      "sha256": "d98f4fd9ab4551bf02634a6d254cebb1331dd6a753aea1f403c96d00737664e5",
-      "bytes": 10597,
+      "sha256": "8514319bdd65f0a0d82c6b218fa713bf3d4109d0ad03289810132efd519bab54",
+      "bytes": 10700,
       "lesson": "source-ai-01"
     },
     {
       "path": "Content/Markdown/3_Connectionist-AI/02 neural network concepts terminology architectures.md",
-      "sha256": "a925258c7dec2203930df5cdbd027492911314743d54b29889a403c2a3110444",
-      "bytes": 20856,
+      "sha256": "022f035cc67248c3f1d1dfd716d457a3c6826a18349504f5fe875a3503533b6d",
+      "bytes": 21317,
       "lesson": "source-ai-02"
     },
     {
       "path": "Content/Markdown/3_Connectionist-AI/03 applications of neural networks.md",
-      "sha256": "2eb072d4a6a6ce8bfa0e1960e8b1e94f554579577e0cb5409ab509b9855f6020",
-      "bytes": 11038,
+      "sha256": "55cb160e9dfd9ef87838036cf037f58d779d82e5125613a9dc2a56e274d5ecee",
+      "bytes": 11314,
       "lesson": "source-ai-03"
     },
     {
       "path": "Content/Markdown/3_Connectionist-AI/04 deep learning and activation functions.md",
-      "sha256": "09e2ce1e12d1ff73300c185c87355e525bf0518e04d4fb98f4d3af4aaa62fc29",
-      "bytes": 14273,
+      "sha256": "2c32f84171635699f5bfd45d469605ebebf900c25476fd98ff7ddfd22bfa05e9",
+      "bytes": 14870,
       "lesson": "source-ai-04"
     },
     {
       "path": "Content/Markdown/3_Connectionist-AI/05 demand and time series forecasting.md",
-      "sha256": "dbb15d3d87fb6fa58809d31582aaf75da2b13b64f3a6e48bfe6a96b929eb49a2",
-      "bytes": 18486,
+      "sha256": "fdd0420acc8207b6de2e7ccb956d233ccb9fd7628d24f75fa1e8e21d11c1e60c",
+      "bytes": 18944,
       "lesson": "source-ai-05"
     },
     {
       "path": "Content/Markdown/3_Connectionist-AI/06 probabilistic forecasting.md",
-      "sha256": "638f59b7b4a2c974f206f64cda0e294da58e91ef75bf5db41ea06a6d4b1e2b42",
-      "bytes": 16623,
+      "sha256": "36fceb5984e4ceba4ca9efdcd59db1f357ed49e46b03549ad1f287e57020e95c",
+      "bytes": 16843,
       "lesson": "source-ai-06"
     },
     {
       "path": "Content/Markdown/3_Connectionist-AI/07 online and incremental learning.md",
-      "sha256": "50118aec006895290540a16b6ceade6ef1fbbb8f0872d5998977e15e5200ad7b",
-      "bytes": 16721,
+      "sha256": "716985d491cfae5a06c360bb7503775056c37dd340486cac3bf8ecfa8527b23f",
+      "bytes": 16879,
       "lesson": "source-ai-07"
     },
     {
       "path": "Content/Markdown/3_Connectionist-AI/08 recommendation systems.md",
-      "sha256": "6e9fc742554420fe1937dab50a6d4aca75264739d7442180f8563638b3f8c89a",
-      "bytes": 13845,
+      "sha256": "f150402d2beb47aae10f3d42f5a6b77eef646720a3163d9c64931a445990986f",
+      "bytes": 13839,
       "lesson": "source-ai-08"
     },
     {
       "path": "Content/Markdown/3_Connectionist-AI/09 reinforcement learning.md",
-      "sha256": "64394a620d8d7b6050ac30b6ac28fa245f8f344bbd02feefc56052b9d1a6bc45",
-      "bytes": 18724,
+      "sha256": "1ca5104e7db144d74618e45ded9471fddd23b1dee9b94b6bcab791585ef7a1de",
+      "bytes": 19199,
       "lesson": "source-ai-09"
     },
     {
       "path": "Content/Markdown/3_Connectionist-AI/10 model training and optimization.md",
-      "sha256": "e1bf0d8793a4cb77a1c699db9caa154b95c5aa2029cc0e9e62d4bd06dc897c5f",
-      "bytes": 23278,
+      "sha256": "d58637a8589f25124cca7e5881479aee22f949162df29b7375cbc99e26f82094",
+      "bytes": 32940,
       "lesson": "source-ai-10"
     },
     {
@@ -2228,8 +2228,8 @@
     },
     {
       "path": "Content/Markdown/Module Outline.md",
-      "sha256": "98b28cc30b9958365f9f1c07dd89ac980792e09668661b01cbf53c8093b7456c",
-      "bytes": 4210
+      "sha256": "64b0d747bf30e569298d02973bfb581985cccd59015d2035100d892364b6aa88",
+      "bytes": 5139
     },
     {
       "path": "Content/PPT Slides/PPT Slides.md",
