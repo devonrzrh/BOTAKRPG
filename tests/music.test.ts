@@ -293,7 +293,7 @@ describe("music director", () => {
     vi.advanceTimersByTime(2000);
     music.setTrack("battle");
     vi.advanceTimersByTime(2000);
-    const battle = instances.find((audio) => audio.src.includes("ost_battle5.mp3"))!;
+    const battle = instances.find((audio) => audio.src.includes("ost_battle4.mp3"))!;
     battle.currentTime = 42;
     music.setTrack("battle", DUCKED_GAIN);
     expect(random).toHaveBeenCalledTimes(1);
@@ -315,13 +315,13 @@ describe("music director", () => {
     music.dispose();
   });
 
-  it("gives the original battle track two of the six random slots", () => {
+  it("gives the original battle track two of the five random slots", () => {
     const random = vi.spyOn(Math, "random");
     const { instances } = installDom();
     const music = createMusic();
     music.setReducedMotion(true);
-    const tracks = Array.from({ length: 6 }, (_, i) => {
-      random.mockReturnValue((i + 0.5) / 6);
+    const tracks = Array.from({ length: 5 }, (_, i) => {
+      random.mockReturnValue((i + 0.5) / 5);
       music.setTrack("menu");
       music.setTrack("battle");
       return instances.find((audio) => !audio.paused)?.src.split("/").at(-1);
@@ -332,7 +332,6 @@ describe("music director", () => {
       "ost_battle2.mp3",
       "ost_battle3.mp3",
       "ost_battle4.mp3",
-      "ost_battle5.mp3",
     ]);
     music.dispose();
   });

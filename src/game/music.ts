@@ -2,7 +2,6 @@ import battleSource from "../../sounds/ost_battle.mp3?url";
 import battle2Source from "../../sounds/ost_battle2.mp3?url";
 import battle3Source from "../../sounds/ost_battle3.mp3?url";
 import battle4Source from "../../sounds/ost_battle4.mp3?url";
-import battle5Source from "../../sounds/ost_battle5.mp3?url";
 import bossSource from "../../sounds/ost_bossbattle.mp3?url";
 import routewardenSource from "../../sounds/ost_boss_routewarden.mp3?url";
 import archivekeeperSource from "../../sounds/ost_boss_archivekeeper.mp3?url";
@@ -16,7 +15,7 @@ import puzzleSource from "../../sounds/ost_puzzle.mp3?url";
 import winSource from "../../sounds/ost_win.mp3?url";
 
 const BATTLE_TRACKS = [
-  "battle", "battle2", "battle3", "battle4", "battle5",
+  "battle", "battle2", "battle3", "battle4",
 ] as const;
 const BATTLE_TRACK_CHOICES = ["battle", ...BATTLE_TRACKS] as const;
 const BATTLE_GAIN = 0.62;
@@ -56,7 +55,6 @@ export const MUSIC_TRACKS: Record<
   battle2: { source: battle2Source, gain: BATTLE_GAIN },
   battle3: { source: battle3Source, gain: BATTLE_GAIN },
   battle4: { source: battle4Source, gain: BATTLE_GAIN },
-  battle5: { source: battle5Source, gain: BATTLE_GAIN },
   boss: { source: bossSource, gain: BOSS_GAIN },
   ...BOSS_TRACKS,
   death: { source: deathSource, gain: 0.12 },
