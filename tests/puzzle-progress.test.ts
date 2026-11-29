@@ -1,12 +1,13 @@
-import { expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import raw from "../src/generated/content.json";
-import { validateContent, type Activity } from "../src/content/schema";
-import { initialSave, parseSave } from "../src/game/state";
+import { validateContent, type Activity, type Quest } from "../src/content/schema";
+import { completeActivity, initialSave, parseSave } from "../src/game/state";
 import { rewardPuzzle } from "../src/game/puzzleProgress";
 import {
   createPuzzle,
   puzzleCommand,
   puzzleConfigSchema,
+  puzzleProgramCall,
   type PuzzleCommand,
 } from "../src/game/puzzles";
 const content = validateContent(raw);
@@ -82,7 +83,7 @@ it("restores in-progress commands and rejects incompatible imports", () => {
   expect(parseSave(legacy, content).puzzleRuns).toEqual({});
 });
 
-it("ships solvable Markdown puzzle variants with library and reward links", () => {
+describe("authored puzzle activities", () => {
   const transfer = (
     count: number,
     from = 0,
@@ -97,6 +98,15 @@ it("ships solvable Markdown puzzle variants with library and reward links", () =
           ...transfer(count - 1, spare, to, from),
         ];
   const solutions: Record<string, PuzzleCommand[]> = {
+    "evidence-chain": [0, 2, 1, 3].map((index) => ({ type: "swap", index })),
+    "reserve-plan": [0, 2, 1].map((index) => ({ type: "swap", index })),
+    "depot-search": [3, 1, 2].map((index) => ({ type: "probe", index })),
+    "policy-stress-test": [4, 5, 6].map((node) => ({ type: "move", node })),
+    "puzzle-signal-confidence": [0, 1, 2, 1].map((index) => ({
+      type: "swap",
+      index,
+    })),
+    "puzzle-signal-index": [3, 1, 2].map((index) => ({ type: "probe", index })),
     "puzzle-search-archive": [3, 5].map((index) => ({ type: "probe", index })),
     "puzzle-search-cold-storage": [7, 3, 1, 2].map((index) => ({
       type: "probe",
@@ -180,33 +190,124 @@ it("ships solvable Markdown puzzle variants with library and reward links", () =
       { type: "submit", selection: [2, 4] },
     ],
   };
-  for (const [id, commands] of Object.entries(solutions)) {
-    const puzzle = content.entities.find(
-      (e): e is Activity => e.type === "activity" && e.id === id,
-    )!;
-    expect(puzzle.puzzle).toBeDefined();
-    expect(
-      commands.reduce(
-        (s, c) => puzzleCommand(s, c),
-        createPuzzle(puzzle.puzzle!),
-      ).solved,
-    ).toBe(true);
-    expect(
-      content.entities.some(
-        (e) => e.id === puzzle.lesson && e.type === "lesson",
-      ),
-    ).toBe(true);
-    expect(
-      content.entities.some(
-        (e) => e.type === "quest" && e.objectives.includes(id) && e.xp === 25,
-      ),
-    ).toBe(true);
-    const save = initialSave();
-    save.puzzleRuns[id] = { commands, assisted: false };
-    const restored = parseSave(JSON.parse(JSON.stringify(save)), content);
-    expect(restored.puzzleRuns[id].commands).toEqual(commands);
-    const rewarded = rewardPuzzle(restored, puzzle, content, false);
-    expect(rewarded.character.xp).toBe(save.character.xp + 25);
-    expect(rewardPuzzle(rewarded, puzzle, content, false)).toEqual(rewarded);
-  }
+  const puzzles = content.entities.flatMap((activity) =>
+    activity.type === "activity" &&
+    activity.template === "puzzle" &&
+    activity.puzzle
+      ? [{ id: activity.id, activity, config: activity.puzzle }]
+      : [],
+  );
+  const campaignOnly = [
+    "evidence-chain",
+    "reserve-plan",
+    "depot-search",
+    "policy-stress-test",
+  ];
+
+  it("provides a solution fixture for every shipped puzzle", () => {
+    expect(Object.keys(solutions).sort()).toEqual(
+      puzzles.map(({ id }) => id).sort(),
+    );
+  });
+
+  it.each(puzzles)(
+    "resumes and completes $id with one-time rewards",
+    ({ id, activity, config }) => {
+      const commands = solutions[id];
+      let save = initialSave();
+      if (id === "evidence-chain") {
+        save.story.caseAccepted = true;
+        for (const quest of content.entities) {
+          if (quest.type === "quest" && quest.kind === "branch") {
+            for (const objective of quest.objectives)
+              save = completeActivity(save, objective);
+          }
+        }
+      }
+      save.puzzleRuns[id] = {
+        commands: commands.slice(0, -1),
+        assisted: false,
+      };
+      const restored = parseSave(JSON.parse(JSON.stringify(save)), content);
+      expect(restored.puzzleRuns[id]).toEqual(save.puzzleRuns[id]);
+
+      const pending = restored.puzzleRuns[id].commands.reduce(
+        puzzleCommand,
+        createPuzzle(config),
+      );
+      expect(pending.solved).toBe(false);
+      const finalCommand = commands[commands.length - 1];
+      const solved = puzzleCommand(pending, finalCommand);
+      expect(solved.solved, solved.message).toBe(true);
+      expect(solved.moves).toBe(commands.length);
+      expect(puzzleCommand(solved, finalCommand).moves).toBe(solved.moves);
+
+      expect(
+        content.entities.some(
+          (e) => e.id === activity.lesson && e.type === "lesson",
+        ),
+      ).toBe(true);
+
+      const quests = content.entities.filter(
+        (e): e is Quest => e.type === "quest" && e.objectives.includes(id),
+      );
+      expect(quests.length).toBeGreaterThan(0);
+      const cases = quests.filter((quest) => quest.kind === "case");
+      const caseCount = campaignOnly.includes(id) ? 0 : 1;
+      expect(cases).toHaveLength(caseCount);
+      restored.puzzleRuns[id].commands.push(finalCommand);
+      const rewarded = rewardPuzzle(restored, activity, content, false);
+      expect(rewarded.completed).toContain(id);
+      expect(rewarded.mastery[activity.lesson].evidence).toEqual([
+        `puzzle-${id}`,
+      ]);
+      expect(rewarded.claimed).toEqual(cases.map((quest) => quest.id));
+      expect(rewarded.character.xp).toBe(save.character.xp + caseCount * 25);
+      expect(rewarded.supply.tokens).toBe(save.supply.tokens + 1);
+      const reloaded = parseSave(JSON.parse(JSON.stringify(rewarded)), content);
+      expect(reloaded).toEqual(rewarded);
+      expect(rewardPuzzle(reloaded, activity, content, false)).toEqual(
+        reloaded,
+      );
+    },
+  );
+
+  const programmable = puzzles.flatMap(({ id, config }) =>
+    config.program ? [{ id, config, program: config.program }] : [],
+  );
+
+  it.each(programmable)(
+    "replays the manual solution through the program API for $id",
+    ({ id, config, program }) => {
+      const initial = createPuzzle(config);
+      const commands = solutions[id];
+      let state = initial;
+      for (const command of commands) {
+        let result;
+        switch (command.type) {
+          case "swap":
+            result = puzzleProgramCall(state, program, "swap", [
+              command.index + 1,
+            ]);
+            break;
+          case "probe":
+            result = puzzleProgramCall(state, program, "probe", [
+              command.index + 1,
+            ]);
+            break;
+          case "move":
+            result = puzzleProgramCall(state, program, "move_to", [
+              command.node,
+            ]);
+            break;
+          default:
+            throw new Error(`No program call for ${command.type} in ${id}`);
+        }
+        expect(result.command).toEqual(command);
+        state = puzzleCommand(state, result.command!);
+      }
+      expect(state.solved).toBe(true);
+      expect(state).toEqual(commands.reduce(puzzleCommand, initial));
+    },
+  );
 });
