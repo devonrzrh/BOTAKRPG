@@ -4,24 +4,28 @@ A local-first learning RPG built with TypeScript, React, Babylon.js, Blockly, an
 
 ## Run
 
-### Requirements
+### Play online
+
+Open [NULL / TRACE](https://botakrpg.pages.dev/) in your desktop browser.
+The ZIP also includes Play Online shortcuts for Windows, macOS, and Linux.
+
+### Play a local copy on Windows
+
+1. Install Node.js 22 or newer with npm. [Node.js downloads](https://nodejs.org/)
+2. Put `BOTAKRPG.zip` in a folder on `C:`, such as Downloads, and choose **Extract All**.
+3. Open the extracted folder and double-click `SetupAndRun.bat`.
+
+Keep the launcher window open while you play. The first setup needs internet access.
+
+### Develop from source
 
 - **Node.js 22 or newer** (includes npm). Check with `node --version` and `npm --version`.
 - A modern desktop browser with **WebGPU** or **WebGL2**. The app tries WebGPU first and falls back to WebGL2. Phones and tablets are unsupported.
 - No Python installation is required for normal play: Python runs in the browser through Pyodide.
 - Optional: **Poppler** (`pdftotext` on `PATH`) only if you want to re-import the untracked `Source/` material with `npm run source:import`.
 
-### Install and start
-
-On Windows, open a terminal in the game folder and run `npm.cmd start`.
-You can also double-click `SetupAndRun.bat`. If Explorer shows an
-**Unknown Publisher** prompt for the batch file, use the terminal command.
-On macOS or Linux, run `sh ./SetupAndRun.sh` from the game folder.
-These commands install the locked dependencies when needed, start the
-local server, and open the game in your default browser. Keep the terminal
-open while you play.
-
-For manual setup, run the following commands.
+Start the development server with the following commands. The source also
+includes `SetupAndRun.sh` for macOS and Linux.
 
 ```sh
 npm ci
