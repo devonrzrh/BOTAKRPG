@@ -4,6 +4,12 @@ import battle3Source from "../../sounds/ost_battle3.mp3?url";
 import battle4Source from "../../sounds/ost_battle4.mp3?url";
 import battle5Source from "../../sounds/ost_battle5.mp3?url";
 import bossSource from "../../sounds/ost_bossbattle.mp3?url";
+import routewardenSource from "../../sounds/ost_boss_routewarden.mp3?url";
+import archivekeeperSource from "../../sounds/ost_boss_archivekeeper.mp3?url";
+import signalmimicSource from "../../sounds/ost_boss_signalmimic.mp3?url";
+import quartermasterSource from "../../sounds/ost_boss_quartermaster.mp3?url";
+import wardenSource from "../../sounds/ost_boss_warden.mp3?url";
+import checkpointechoSource from "../../sounds/ost_boss_checkpointecho.mp3?url";
 import deathSource from "../../sounds/ost_death.mp3?url";
 import menuSource from "../../sounds/ost_menu.mp3?url";
 import puzzleSource from "../../sounds/ost_puzzle.mp3?url";
@@ -12,13 +18,28 @@ import winSource from "../../sounds/ost_win.mp3?url";
 const BATTLE_TRACKS = [
   "battle", "battle2", "battle3", "battle4", "battle5",
 ] as const;
+const BATTLE_TRACK_CHOICES = ["battle", ...BATTLE_TRACKS] as const;
 const BATTLE_GAIN = 0.62;
+const BOSS_GAIN = 0.72;
+const BOSS_TRACKS = {
+  "route-warden": { source: routewardenSource, gain: BOSS_GAIN },
+  "archive-keeper": { source: archivekeeperSource, gain: BOSS_GAIN },
+  "signal-mimic": { source: signalmimicSource, gain: BOSS_GAIN },
+  "dispatch-quartermaster": { source: quartermasterSource, gain: BOSS_GAIN },
+  "simulation-warden": { source: wardenSource, gain: BOSS_GAIN },
+  "checkpoint-echo": { source: checkpointechoSource, gain: BOSS_GAIN },
+};
+type BossTrack = keyof typeof BOSS_TRACKS;
+const isBossTrack = (track: string | null | undefined): track is BossTrack =>
+  typeof track === "string" && Object.hasOwn(BOSS_TRACKS, track);
+
 export type MusicTrack =
   | "menu"
   | "puzzle"
   | "boss"
   | "death"
   | "win"
+  | BossTrack
   | (typeof BATTLE_TRACKS)[number];
 
 const isBattleVariation = (track: MusicTrack | null) =>
@@ -36,7 +57,8 @@ export const MUSIC_TRACKS: Record<
   battle3: { source: battle3Source, gain: BATTLE_GAIN },
   battle4: { source: battle4Source, gain: BATTLE_GAIN },
   battle5: { source: battle5Source, gain: BATTLE_GAIN },
-  boss: { source: bossSource, gain: 0.72 },
+  boss: { source: bossSource, gain: BOSS_GAIN },
+  ...BOSS_TRACKS,
   death: { source: deathSource, gain: 0.12 },
   win: { source: winSource, gain: 0.5 },
 };
@@ -56,6 +78,7 @@ export interface MusicSituation {
   panel: string | null;
   reading: boolean;
   boss: boolean;
+  enemyId?: string;
   battleWon?: boolean;
   battleLost?: boolean;
   dialogue: boolean;
@@ -72,6 +95,7 @@ export function chooseMusic({
   panel,
   reading,
   boss,
+  enemyId,
   battleWon = false,
   battleLost = false,
   dialogue,
@@ -80,7 +104,8 @@ export function chooseMusic({
   const quiet = reading || panel === "library";
   let track: MusicTrack = "menu";
   if (panel === "battle") {
-    track = battleLost ? "death" : battleWon ? "win" : boss ? "boss" : "battle";
+    const encounterTrack = isBossTrack(enemyId) ? enemyId : boss ? "boss" : "battle";
+    track = battleLost ? "death" : battleWon ? "win" : encounterTrack;
   } else if (panel === "puzzles" || panel === "maze" || panel === "garden") {
     track = "puzzle";
   }
@@ -103,7 +128,7 @@ export function fadeDuration(
   previous: MusicTrack | null,
 ) {
   const battle = (track: MusicTrack | null) =>
-    isBattleVariation(track) || track === "boss";
+    isBattleVariation(track) || track === "boss" || isBossTrack(track);
   if (battle(next) || next === "win") return 420;
   if (next === "death") return 2600;
   if (battle(previous)) return 1500;
@@ -134,6 +159,7 @@ export function createMusic() {
   const cleanups: Array<() => void> = [];
   let volume = 0.55;
   let choice: MusicChoice = { track: null, gain: 0 };
+  let mix = choice;
   let reducedMotion = false;
   let disposed = false;
   let blocked = false;
@@ -149,7 +175,7 @@ export function createMusic() {
     typeof URL.createObjectURL === "function";
 
   const targetFor = (track: MusicTrack) =>
-    track === choice.track ? trackLevel(track, volume, choice.gain) : 0;
+    track === mix.track ? trackLevel(track, volume, mix.gain) : 0;
 
   const stopUnlock = () => {
     while (cleanups.length) cleanups.pop()?.();
@@ -206,6 +232,13 @@ export function createMusic() {
       duration: 0,
     };
     voices.set(track, voice);
+    if (isBossTrack(track)) {
+      audio.addEventListener("canplay", () => {
+        if (disposed || choice.track !== track || mix.track === track) return;
+        mix = choice;
+        wake();
+      });
+    }
     if (canStream) {
       void fetchSource(track).then((url) => {
         if (disposed || voices.get(track) !== voice) return;
@@ -310,19 +343,33 @@ export function createMusic() {
       if (track === "battle") {
         track = previous && isBattleVariation(previous)
           ? previous
-          : BATTLE_TRACKS[Math.floor(Math.random() * BATTLE_TRACKS.length)];
+          : BATTLE_TRACK_CHOICES[
+              Math.floor(Math.random() * BATTLE_TRACK_CHOICES.length)
+            ];
       }
       choice = { track, gain: clamp(gain) };
       fadeMs = reducedMotion ? 0 : fadeDuration(track, previous);
-      if (track) {
-        const voice = ensure(track);
-        if (voice && previous !== track && RESTART_TRACKS.includes(track)) {
-          try {
-            voice.audio.currentTime = 0;
-          } catch {
-            /* metadata not loaded yet; it starts at zero anyway */
-          }
+      const voice = track ? ensure(track) : null;
+      if (
+        track &&
+        voice &&
+        previous !== track &&
+        (RESTART_TRACKS.includes(track) || isBossTrack(track))
+      ) {
+        try {
+          voice.audio.currentTime = 0;
+        } catch {
+          /* metadata not loaded yet; it starts at zero anyway */
         }
+      }
+      // Keep the current score audible while a new boss track loads.
+      if (
+        !isBossTrack(track) ||
+        !voice ||
+        mix.track === track ||
+        voice.audio.readyState >= voice.audio.HAVE_FUTURE_DATA
+      ) {
+        mix = choice;
       }
       wake();
     },

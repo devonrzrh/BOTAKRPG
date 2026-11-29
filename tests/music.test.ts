@@ -37,6 +37,21 @@ describe("music direction", () => {
     expect(chooseMusic(calm).track).toBe("menu");
   });
 
+  it.each([
+    ["route-warden", "routewarden"],
+    ["archive-keeper", "archivekeeper"],
+    ["signal-mimic", "signalmimic"],
+    ["dispatch-quartermaster", "quartermaster"],
+    ["simulation-warden", "warden"],
+    ["checkpoint-echo", "checkpointecho"],
+  ] as const)("uses the dedicated score for %s", (enemyId, file) => {
+    const situation = { ...calm, panel: "battle", enemyId };
+    expect(chooseMusic(situation).track).toBe(enemyId);
+    expect(MUSIC_TRACKS[enemyId].source).toContain(`ost_boss_${file}.mp3`);
+    expect(chooseMusic({ ...situation, battleWon: true }).track).toBe("win");
+    expect(chooseMusic({ ...situation, battleLost: true }).track).toBe("death");
+  });
+
   it("plays the victory score after regular and boss battles", () => {
     expect(
       chooseMusic({
@@ -112,11 +127,13 @@ describe("music director", () => {
     }
   });
 
-  type FakeAudio = {
+  type FakeAudio = EventTarget & {
     src: string;
     currentTime: number;
     volume: number;
     paused: boolean;
+    readyState: number;
+    HAVE_FUTURE_DATA: number;
     play: ReturnType<typeof vi.fn>;
     pause: ReturnType<typeof vi.fn>;
     load: ReturnType<typeof vi.fn>;
@@ -127,13 +144,15 @@ describe("music director", () => {
     const gate = { allow: allowPlay };
     const instances: FakeAudio[] = [];
     const listeners = new Map<string, Set<EventListener>>();
-    class FakeAudioImpl implements FakeAudio {
+    class FakeAudioImpl extends EventTarget implements FakeAudio {
       src = "";
       currentTime = 0;
       loop = false;
       preload = "";
       volume = 0;
       paused = true;
+      readyState = 0;
+      HAVE_FUTURE_DATA = 3;
       play = vi.fn(() => {
         if (!gate.allow) return Promise.reject(new Error("blocked"));
         this.paused = false;
@@ -147,6 +166,7 @@ describe("music director", () => {
         if (name === "src") this.src = "";
       });
       constructor() {
+        super();
         instances.push(this);
       }
     }
@@ -210,6 +230,41 @@ describe("music director", () => {
     music.dispose();
   });
 
+  it("keeps the current score until the selected boss track can play", () => {
+    vi.useFakeTimers();
+    const { instances } = installDom();
+    const music = createMusic();
+    music.setTrack("menu");
+    vi.advanceTimersByTime(2000);
+    const menu = instances[0];
+
+    music.setTrack("route-warden");
+    const boss = instances.find((audio) => audio.src.includes("routewarden"))!;
+    vi.advanceTimersByTime(2000);
+    expect(menu.volume).toBeCloseTo(trackLevel("menu", 0.55));
+    expect(boss.play).not.toHaveBeenCalled();
+
+    boss.readyState = boss.HAVE_FUTURE_DATA;
+    boss.dispatchEvent(new Event("canplay"));
+    vi.advanceTimersByTime(180);
+    expect(menu.volume).toBeGreaterThan(0);
+    expect(boss.volume).toBeGreaterThan(0);
+    expect(boss.play).toHaveBeenCalledOnce();
+    vi.advanceTimersByTime(420);
+    expect(menu.paused).toBe(true);
+    expect(boss.volume).toBeCloseTo(trackLevel("route-warden", 0.55));
+
+    music.setTrack("signal-mimic");
+    const abandoned = instances.find((audio) => audio.src.includes("signalmimic"))!;
+    music.setTrack("win");
+    abandoned.readyState = abandoned.HAVE_FUTURE_DATA;
+    abandoned.dispatchEvent(new Event("canplay"));
+    vi.advanceTimersByTime(1000);
+    expect(abandoned.play).not.toHaveBeenCalled();
+    expect(instances.find((audio) => audio.src.includes("ost_win"))?.paused).toBe(false);
+    music.dispose();
+  });
+
   it("pauses and resumes ambient where it left off", () => {
     vi.useFakeTimers();
     const { instances } = installDom();
@@ -257,6 +312,28 @@ describe("music director", () => {
     music.setTrack("battle");
     expect(instances.find((audio) => audio.src.includes("ost_battle.mp3"))?.play)
       .toHaveBeenCalled();
+    music.dispose();
+  });
+
+  it("gives the original battle track two of the six random slots", () => {
+    const random = vi.spyOn(Math, "random");
+    const { instances } = installDom();
+    const music = createMusic();
+    music.setReducedMotion(true);
+    const tracks = Array.from({ length: 6 }, (_, i) => {
+      random.mockReturnValue((i + 0.5) / 6);
+      music.setTrack("menu");
+      music.setTrack("battle");
+      return instances.find((audio) => !audio.paused)?.src.split("/").at(-1);
+    });
+    expect(tracks).toEqual([
+      "ost_battle.mp3",
+      "ost_battle.mp3",
+      "ost_battle2.mp3",
+      "ost_battle3.mp3",
+      "ost_battle4.mp3",
+      "ost_battle5.mp3",
+    ]);
     music.dispose();
   });
 
